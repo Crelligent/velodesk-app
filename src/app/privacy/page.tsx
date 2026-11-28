@@ -82,6 +82,57 @@ export default function PrivacyPage() {
             </p>
           </section>
 
+          <section id="google-user-data">
+            <h2 className="text-xl font-light text-white mb-4">
+              Google User Data
+            </h2>
+            <div className="space-y-3">
+              <p>
+                If you choose to connect Google Analytics or Google Search Console, Velodesk asks Google for
+                read-only access and uses it only to calculate your own metrics:
+              </p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>
+                  <strong className="text-white">Google Analytics</strong> (analytics.readonly): your
+                  property&apos;s daily, weekly and monthly active user counts, used for the engagement and
+                  stickiness metrics in your PMF Score.
+                </li>
+                <li>
+                  <strong className="text-white">Google Search Console</strong> (webmasters.readonly): the list of
+                  your verified sites, and total clicks and impressions for your site over the last 28 days and
+                  the 28 days before, used for the Search demand signal on your dashboard.
+                </li>
+              </ul>
+              <p>
+                We store the access token needed to keep the connection working and the totals listed above. We do
+                not read data about individual visitors, we never create, change or delete anything in your Google
+                accounts, and the results are shown only to you and to people you choose to share your dashboard
+                or data room with. If you opt in to benchmarking, only your overall PMF Score is used, and only in
+                anonymised group figures. We do not sell Google user data, use it for advertising, or use it to train
+                AI models, and no person at Crelligent reads it except with your permission, for security, or
+                to comply with the law.
+              </p>
+              <p>
+                You can disconnect at any time from Dashboard → Integrations, which deletes the stored access, and
+                you can also remove Velodesk at{" "}
+                <a href="https://myaccount.google.com/permissions" className="text-[#22c55e] hover:underline">
+                  myaccount.google.com/permissions
+                </a>
+                .
+              </p>
+              <p>
+                Velodesk&apos;s use and transfer of information received from Google APIs adheres to the{" "}
+                <a
+                  href="https://developers.google.com/terms/api-services-user-data-policy"
+                  className="text-[#22c55e] hover:underline"
+                >
+                  Google API Services User Data Policy
+                </a>
+                , including the Limited Use requirements.
+              </p>
+            </div>
+          </section>
+
           <section>
             <h2 className="text-xl font-light text-white mb-4">
               5. Your Rights
