@@ -52,14 +52,18 @@ export async function sendMail(msg: {
     html: string
     text: string
     attachments?: MailAttachment[]
+    /** Display name for the sender, e.g. "Uche at Velodesk". The address stays the authenticated mailbox. */
+    fromName?: string
+    replyTo?: string
 }): Promise<{ sent: true; messageId: string } | { sent: false; error: string }> {
     if (!mailerConfigured()) return { sent: false, error: 'smtp_not_configured' }
     try {
         const address = billingFromAddress()
-        const from = `"${env('BILLING_FROM_NAME') || 'Velodesk by Crelligent'}" <${address}>`
+        const fromName = (msg.fromName || env('BILLING_FROM_NAME') || 'Velodesk by Crelligent').replace(/["\r\n]/g, '')
+        const from = `"${fromName}" <${address}>`
         const info = await (await getTransporter()).sendMail({
             from,
-            replyTo: env('BILLING_SUPPORT_EMAIL') || address,
+            replyTo: msg.replyTo || env('BILLING_SUPPORT_EMAIL') || address,
             to: msg.to,
             subject: msg.subject,
             html: msg.html,
