@@ -101,16 +101,17 @@ export function ConsentScripts() {
     }
 
     return (
-        <div role="region" aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-[100] p-4">
-            <div className="mx-auto max-w-3xl bg-surface border border-border-strong rounded-lg p-5 flex flex-col sm:flex-row sm:items-center gap-4 shadow-2xl">
-                <p className="text-sm text-text flex-1">
-                    We&apos;d like to use cookies to measure how this site is used (Google Tag Manager, Apollo and Microsoft Clarity, which records visits to our public pages). They only load if you accept. <Link href="/privacy" className="text-accent hover:underline">Privacy Policy</Link>
+        <div role="region" aria-label="Cookie choices" className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-[100]">
+            <div className="bg-[#0B0D17]/95 backdrop-blur-xl border border-white/15 rounded-xl p-4 flex flex-col gap-3 shadow-2xl shadow-black/60">
+                <p className="text-xs leading-relaxed text-white/75">
+                    We&apos;d like to use cookies to measure how this site is used (Google Tag Manager, Apollo and Microsoft Clarity, which records visits to our public pages). They only load if you accept.{' '}
+                    <Link href="/privacy" className="text-[#8FA8F5] hover:text-white underline underline-offset-2">Privacy Policy</Link>
                 </p>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex items-center justify-end gap-2">
                     <button type="button" onClick={() => choose('denied')}
-                        className="px-4 py-2 border border-border-strong text-sm text-text rounded-md hover:bg-surface-2 transition">Decline</button>
+                        className="px-3.5 py-1.5 border border-white/15 text-xs text-white/80 rounded-md hover:bg-white/10 hover:text-white transition">Decline</button>
                     <button type="button" onClick={() => choose('granted')}
-                        className="px-4 py-2 bg-accent text-on-accent text-sm font-medium rounded-md hover:bg-accent-hover transition">Accept</button>
+                        className="px-3.5 py-1.5 bg-[#7B61FF] text-white text-xs font-medium rounded-md hover:bg-[#6A4FF0] transition">Accept</button>
                 </div>
             </div>
         </div>

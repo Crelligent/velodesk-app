@@ -13,10 +13,15 @@ export default function TheContrast() {
 
   const apiKeyCount = LIVE_INTEGRATIONS.filter((i) => i.authType === 'api_key').length
   const oauthNames = LIVE_INTEGRATIONS.filter((i) => i.authType === 'oauth').map((i) => i.name)
+  const oauthLabel =
+    oauthNames.length > 1
+      ? `${oauthNames.slice(0, -1).join(', ')} and ${oauthNames[oauthNames.length - 1]}`
+      : oauthNames[0] || 'Stripe'
+  const oauthVerb = oauthNames.length > 1 ? 'connect' : 'connects'
 
   const points = [
     { icon: KeyRound, text: `${apiKeyCount} tools connect with an API key you paste once` },
-    { icon: MousePointerClick, text: `${oauthNames.join(', ') || 'Stripe'} connects in one click via OAuth` },
+    { icon: MousePointerClick, text: `${oauthLabel} ${oauthVerb} in one click via OAuth` },
     { icon: Code2, text: 'No code and no tracking script on your site' },
     { icon: ScanEye, text: 'Velodesk only reads data. Disconnect any tool at any time' },
   ]

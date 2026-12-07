@@ -147,7 +147,7 @@ export default function DashboardFeature() {
 
                   <div className="relative flex-1">
                     <Marker n={2} className="left-0 -top-7" />
-                    <dl className="grid grid-cols-1 content-center gap-y-3">
+                    <dl className="grid grid-cols-1 content-center gap-y-3 pb-3">
                       {SIGNALS.map((s) => {
                         const v = SAMPLE_VALUES[s.key]
                         return (
@@ -165,7 +165,7 @@ export default function DashboardFeature() {
                                 {v !== null ? v : 'No data'}
                               </span>
                             </dd>
-                            {v === null && <Marker n={3} className="-right-1 -top-7" />}
+                            {v === null && <Marker n={3} className="-right-1 -bottom-6" />}
                           </div>
                         )
                       })}

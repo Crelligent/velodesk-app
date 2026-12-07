@@ -27,7 +27,7 @@ export default function HeroV2() {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 100)
+    const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll, { passive: true })
     handleScroll()
     return () => window.removeEventListener('scroll', handleScroll)
@@ -94,10 +94,10 @@ export default function HeroV2() {
       {/* NAV */}
       <nav
         aria-label="Main"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[60] isolate transition-all duration-300 ${
           scrolled || menuOpen
-            ? 'backdrop-blur-xl bg-[#04060D]/90 border-b border-white/5'
-            : 'bg-gradient-to-b from-[#04060D] to-transparent border-b border-transparent'
+            ? 'backdrop-blur-md bg-[#04060D]/95 border-b border-white/10 shadow-lg shadow-black/30'
+            : 'bg-gradient-to-b from-[#04060D] via-[#04060D]/70 to-transparent border-b border-transparent'
         }`}
       >
         <div className="flex items-center justify-between gap-3 px-4 py-4 md:px-8 md:py-6">
@@ -206,7 +206,7 @@ export default function HeroV2() {
               sizes="(min-width: 1152px) 1152px, 100vw"
               className="w-full h-auto"
             />
-            <span className="absolute left-3 top-3 md:left-5 md:top-5 rounded-full border border-white/15 bg-[#04060D]/85 px-3 py-1 font-dm-mono text-[11px] uppercase tracking-wider text-white backdrop-blur">
+            <span className="absolute right-3 top-3 md:right-5 md:top-5 rounded-full border border-white/15 bg-[#04060D]/90 px-3 py-1 font-dm-mono text-[11px] uppercase tracking-wider text-white backdrop-blur">
               Sample data
             </span>
           </div>

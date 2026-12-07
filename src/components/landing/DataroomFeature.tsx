@@ -80,11 +80,11 @@ export default function DataroomFeature() {
                 </div>
 
                 <div className="font-dm-mono text-[10px] uppercase tracking-widest text-white/60 mb-3">Data sources</div>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="flex flex-wrap gap-1.5">
                   {sources.map((s) => (
-                    <li key={s.id} className="flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.03] py-1.5 pl-1.5 pr-3">
-                      <IntegrationLogo integration={s} className="h-7 w-7 !rounded-md !p-1" decorative />
-                      <span className="text-sm text-white/85">{s.name}</span>
+                    <li key={s.id} className="flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.03] py-1 pl-1 pr-2.5">
+                      <IntegrationLogo integration={s} className="h-6 w-6 !rounded-md !p-1" decorative />
+                      <span className="text-xs text-white/85">{s.name}</span>
                     </li>
                   ))}
                 </ul>
