@@ -93,13 +93,12 @@ export default function DataroomFeature() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="px-3 py-1 bg-[#38BDF8]/10 border border-[#38BDF8]/20 rounded-full flex items-center gap-2">
-                <LinkIcon className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-                <span className="text-[#7DD3FC] text-xs font-medium tracking-wide uppercase">Share with investors</span>
-              </div>
+            <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#7DD3FC]">
+              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+              <LinkIcon className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+              07 · Share with investors
             </div>
-            <h2 id="dataroom-heading" className="text-3xl md:text-5xl font-light text-white mb-6 tracking-tight leading-tight">
+            <h2 id="dataroom-heading" className="text-3xl md:text-5xl font-light text-[#F5F4F0] mb-6 tracking-[-0.025em] leading-tight">
               Show investors your traction{' '}
               <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">
                 with real data.

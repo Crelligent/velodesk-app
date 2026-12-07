@@ -59,7 +59,7 @@ export default function IntegrationsConstellation() {
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${x}%`, top: `${y}%` }}
           >
-            <IntegrationLogo integration={integration} square className="h-10 w-10 sm:h-14 sm:w-14" />
+            <IntegrationLogo integration={integration} square surface="glass" className="h-10 w-10 sm:h-14 sm:w-14" />
           </li>
         ))}
       </ul>

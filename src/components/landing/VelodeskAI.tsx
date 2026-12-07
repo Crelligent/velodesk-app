@@ -1,6 +1,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
 
+import { useState } from 'react'
 import Link from 'next/link'
 import {
   Sparkles,
@@ -61,8 +62,52 @@ function StatusPill({ label, tone }: { label: string; tone: 'live' | 'soon' }) {
   )
 }
 
+const SAMPLE_PROMPTS = [
+  {
+    id: 'drop',
+    shortLabel: 'Why did my score drop?',
+    question: 'Why did my PMF Score drop this month?',
+    steps: ['Checked your PMF Score history', 'Compared your seven signals', 'Checked your connected tools'],
+    lead: 'Your score went from ',
+    highlight1: '71 to 68',
+    mid: '. Most of that came from ',
+    highlight2: 'Retention, down 8 points',
+    tail: '. Revenue growth held steady.',
+    followup: "Referral has no data yet, so it isn't in your score. Connecting a source for it would make the score more complete.",
+    sources: ['PMF Score history', 'Mixpanel', 'Paystack'],
+  },
+  {
+    id: 'fix',
+    shortLabel: 'What should I fix first?',
+    question: 'Which signal should I fix first to lift my score?',
+    steps: ['Ranked signals by weight & gap', 'Analyzed onboarding drop-off', 'Checked recent support tickets'],
+    lead: 'Start with ',
+    highlight1: 'Time to value (58)',
+    mid: ' and ',
+    highlight2: 'Retention (74)',
+    tail: '. Retention carries the highest weight in your score, and 38% of new signups stall before activation.',
+    followup: 'Shortening first-run setup is the fastest lever to push your composite score past 75.',
+    sources: ['Mixpanel', 'Intercom', 'PMF weights'],
+  },
+  {
+    id: 'series-a',
+    shortLabel: 'Ready for Series A?',
+    question: 'How does my score look ahead of our Series A raise?',
+    steps: ['Reviewed 6-month PMF trajectory', 'Checked revenue & expansion signals', 'Verified connected data coverage'],
+    lead: 'You are in ',
+    highlight1: 'Emerging PMF (68)',
+    mid: ', up ',
+    highlight2: '+16 points over 6 months',
+    tail: '. Revenue growth (71) and Retention (74) are tracking toward institutional benchmarks.',
+    followup: 'Closing the remaining 7 points to Strong PMF (75+) will give investors clear proof of repeatable demand.',
+    sources: ['PMF Score history', 'Stripe', 'HubSpot'],
+  },
+]
+
 export default function VelodeskAI() {
   const { ref, isVisible } = useScrollReveal(0.1)
+  const [promptIdx, setPromptIdx] = useState(0)
+  const activePrompt = SAMPLE_PROMPTS[promptIdx]
 
   return (
     <section
@@ -77,11 +122,13 @@ export default function VelodeskAI() {
 
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#7B61FF]/30 bg-[#7B61FF]/10 px-3 py-1 font-dm-mono text-[11px] uppercase tracking-widest text-[#C4B5FD]">
+          <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#A5B4FC]">
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Velodesk AI
-          </span>
-          <h2 id="velodesk-ai-heading" className="mb-6 text-4xl font-medium leading-[1.1] tracking-tight md:text-6xl">
+            04 · Velodesk AI
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          </div>
+          <h2 id="velodesk-ai-heading" className="mb-6 text-4xl font-medium leading-[1.1] tracking-[-0.025em] md:text-6xl">
             An analyst that already{' '}
             <span className="bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text font-instrument font-normal italic text-transparent">
               knows your numbers.
@@ -111,11 +158,11 @@ export default function VelodeskAI() {
 
               <div className="space-y-4 p-4 sm:p-5">
                 <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#6A4FF0]/90 px-4 py-2.5 text-[13px] leading-relaxed text-white">
-                  Why did my PMF Score drop this month?
+                  {activePrompt.question}
                 </div>
 
                 <div className="space-y-1.5 font-dm-mono text-[11px] text-white/55">
-                  {['Checked your PMF Score history', 'Compared your seven signals', 'Checked your connected tools'].map((s) => (
+                  {activePrompt.steps.map((s) => (
                     <div key={s} className="flex items-center gap-2">
                       <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
                       {s}
@@ -125,19 +172,43 @@ export default function VelodeskAI() {
 
                 <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.04] px-4 py-3 text-[13px] leading-relaxed text-white/85">
                   <p>
-                    Your score went from <strong className="font-medium text-white">71 to 68</strong>. Most of that came from{' '}
-                    <strong className="font-medium text-white">Retention, down 8 points</strong>. Revenue growth held steady.
+                    {activePrompt.lead}
+                    <strong className="font-medium text-white">{activePrompt.highlight1}</strong>
+                    {activePrompt.mid}
+                    <strong className="font-medium text-white">{activePrompt.highlight2}</strong>
+                    {activePrompt.tail}
                   </p>
-                  <p className="mt-2">
-                    Referral has no data yet, so it isn&apos;t in your score. Connecting a source for it would make the score more complete.
-                  </p>
+                  <p className="mt-2">{activePrompt.followup}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {['PMF Score history', 'Mixpanel', 'Paystack'].map((s) => (
+                    {activePrompt.sources.map((s) => (
                       <span key={s} className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-dm-mono text-[10px] text-white/65">
                         Source: {s}
                       </span>
                     ))}
                   </div>
+                </div>
+
+                {/* Clickable prompt pills */}
+                <div className="flex flex-wrap gap-1.5 pt-1" role="tablist" aria-label="Try a sample question">
+                  {SAMPLE_PROMPTS.map((p, idx) => {
+                    const selected = idx === promptIdx
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setPromptIdx(idx)}
+                        className={`rounded-full border px-3 py-1 text-[11px] transition-all ${
+                          selected
+                            ? 'border-[#7B61FF]/50 bg-[#7B61FF]/15 text-white'
+                            : 'border-white/10 bg-white/[0.02] text-white/60 hover:border-white/25 hover:text-white/90'
+                        }`}
+                      >
+                        {p.shortLabel}
+                      </button>
+                    )
+                  })}
                 </div>
 
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">

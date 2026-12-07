@@ -86,7 +86,7 @@ function PersonaCard({ icon: Icon, title, headline, description, graphic: Graphi
   return (
     <div
       ref={ref}
-      className={`rounded-2xl bg-white/[0.02] border border-white/10 p-6 md:p-8 flex flex-col gap-5 transition-all duration-700 ease-out motion-reduce:transition-none ${
+      className={`rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/[0.035] p-6 md:p-8 flex flex-col gap-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
@@ -121,7 +121,12 @@ export default function PersonaTabs() {
             headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
-          <h2 id="personas-heading" className="text-3xl md:text-4xl font-light text-white tracking-tight">
+          <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            06 · Built for teams
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          </div>
+          <h2 id="personas-heading" className="text-3xl md:text-4xl font-light text-[#F5F4F0] tracking-[-0.02em]">
             Built for the people who need it most.
           </h2>
           <p className="mt-4 text-xl font-instrument italic bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">

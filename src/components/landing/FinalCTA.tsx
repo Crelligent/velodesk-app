@@ -2,178 +2,59 @@
 
 import React from 'react'
 import Link from 'next/link'
-
-// The former waitlist copy ("Limited Availability", "First 500 founders get prioritized
-// onboarding", "Spots are filling up fast") was invented scarcity and contradicted the open
-// 14-day trial; its email form also discarded submissions. Replaced with a direct trial CTA.
-// The 1-on-1 diagnostic session offer is hidden until the owner confirms it is real.
-const SHOW_UNVERIFIED_CLAIMS = false
+import WavyBackground from './WavyBackground'
+import { PRIMARY_CTA, SECONDARY_CTA } from './ctaStyles'
 
 export default function FinalCTA() {
   return (
-    <section className="cta-section" id="waitlist">
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        .cta-section {
-          background: #FF6B35;
-          color: #000;
-          padding: 160px 56px;
-          font-family: 'Outfit', sans-serif;
-          position: relative;
-          overflow: hidden;
-          text-align: center;
-        }
+    <section
+      aria-labelledby="final-cta-heading"
+      className="relative overflow-hidden border-t border-white/10 bg-[#04060D] py-28 md:py-36 text-center text-white"
+    >
+      {/* Subtle specular top hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7B61FF]/50 to-transparent"
+      />
+      <WavyBackground opacity={0.45} offsetY="-55%" rotation={180} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7B61FF]/12 blur-[140px]"
+      />
 
-        .cta-container {
-          max-width: 800px;
-          margin: 0 auto;
-          position: relative;
-          z-index: 2;
-        }
+      <div className="relative z-10 mx-auto max-w-3xl px-4 md:px-6">
+        <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+          <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          14-day free trial
+          <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+        </div>
 
-        .cta-tag {
-          font-family: 'DM Mono', monospace;
-          font-size: 13px;
-          text-transform: uppercase;
-          letter-spacing: 3px;
-          margin-bottom: 24px;
-          font-weight: 600;
-        }
+        <h2
+          id="final-cta-heading"
+          className="mb-6 text-4xl font-medium leading-[1.06] tracking-[-0.03em] md:text-6xl"
+        >
+          <span className="text-[#F5F4F0]">See your real </span>
+          <span className="bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text font-instrument font-normal italic text-transparent pr-1">
+            PMF Score.
+          </span>
+        </h2>
 
-        .cta-title {
-          font-size: 64px;
-          font-weight: 200;
-          line-height: 1.1;
-          letter-spacing: -2px;
-          margin-bottom: 32px;
-        }
-
-        .cta-subtitle {
-          font-size: 20px;
-          color: rgba(0,0,0,0.8);
-          line-height: 1.6;
-          margin-bottom: 48px;
-        }
-
-        .cta-form {
-          display: flex;
-          max-width: 500px;
-          margin: 0 auto;
-          background: #fff;
-          border-radius: 8px;
-          padding: 8px;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-        }
-
-        .cta-input {
-          flex: 1;
-          border: none;
-          background: transparent;
-          padding: 16px 20px;
-          font-size: 16px;
-          font-family: 'Outfit', sans-serif;
-          outline: none;
-          color: #000;
-        }
-
-        .cta-btn {
-          background: #000;
-          color: #fff;
-          border: none;
-          border-radius: 6px;
-          padding: 0 32px;
-          font-weight: 500;
-          font-size: 15px;
-          cursor: pointer;
-          transition: transform 0.2s, background 0.2s;
-        }
-
-        .cta-btn:hover {
-          transform: translateY(-2px);
-          background: #222;
-        }
-
-        .cta-link {
-          display: inline-block;
-          background: #000;
-          color: #fff;
-          border-radius: 8px;
-          padding: 18px 40px;
-          font-weight: 500;
-          font-size: 16px;
-          text-decoration: none;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-          transition: transform 0.2s, background 0.2s;
-        }
-
-        .cta-link:hover {
-          transform: translateY(-2px);
-          background: #222;
-        }
-
-        .cta-link:focus-visible {
-          outline: 3px solid #000;
-          outline-offset: 4px;
-        }
-
-        .cta-disclaimer {
-          margin-top: 24px;
-          font-size: 14px;
-          color: rgba(0,0,0,0.8);
-          font-weight: 500;
-        }
-
-        /* Abstract shapes */
-        .cta-shape-1 {
-          position: absolute;
-          top: -100px;
-          left: -100px;
-          width: 400px;
-          height: 400px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.1);
-          z-index: 1;
-          filter: blur(40px);
-        }
-
-        .cta-shape-2 {
-          position: absolute;
-          bottom: -150px;
-          right: -100px;
-          width: 500px;
-          height: 500px;
-          border-radius: 50%;
-          background: rgba(0,0,0,0.05);
-          z-index: 1;
-          filter: blur(60px);
-        }
-
-        @media (max-width: 900px) {
-          .cta-title { font-size: 48px; }
-          .cta-section { padding: 100px 28px; }
-          .cta-form { flex-direction: column; background: transparent; box-shadow: none; padding: 0; gap: 12px; }
-          .cta-input { background: #fff; border-radius: 8px; }
-          .cta-btn { padding: 18px; border-radius: 8px; }
-        }
-        `
-      }} />
-
-      <div className="cta-shape-1"></div>
-      <div className="cta-shape-2"></div>
-
-      <div className="cta-container">
-        <div className="cta-tag">14-day free trial</div>
-        <h2 className="cta-title">See your real PMF Score.</h2>
-        <p className="cta-subtitle">
-          Connect Paystack or Stripe and get a score calculated from your actual data.
-          {SHOW_UNVERIFIED_CLAIMS && (
-            <> You&apos;ll also get a personalized 1-on-1 PMF diagnostic session with our data team.</>
-          )}
+        <p className="mx-auto mb-10 max-w-xl text-lg font-light leading-relaxed text-white/70">
+          Connect Paystack, Stripe, or Mixpanel in minutes and get a live score built from your actual data—not spreadsheets.
         </p>
 
-        <Link href="/signup" className="cta-link">Start your free trial</Link>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <Link href="/signup" className={`${PRIMARY_CTA} px-8 py-4 text-base shadow-[0_0_32px_rgba(123,97,255,0.35)]`}>
+            Start free trial
+          </Link>
+          <Link href="/pricing" className={`${SECONDARY_CTA} px-8 py-4 text-base`}>
+            See pricing
+          </Link>
+        </div>
 
-        <div className="cta-disclaimer">No credit card required.</div>
+        <p className="mt-6 font-dm-mono text-[11px] uppercase tracking-[0.16em] text-white/45">
+          No credit card required · Disconnect any tool anytime
+        </p>
       </div>
     </section>
   )

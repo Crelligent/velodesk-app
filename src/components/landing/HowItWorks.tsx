@@ -34,8 +34,13 @@ export default function HowItWorks() {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl md:text-6xl font-medium tracking-tight leading-[1.1] mb-6">
-            <span className="text-white">We don&apos;t just count users.</span><br />
+          <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            01 · The engine
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          </div>
+          <h2 className="text-4xl md:text-6xl font-medium tracking-[-0.025em] leading-[1.1] mb-6">
+            <span className="text-[#F5F4F0]">We don&apos;t just count users.</span><br />
             <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">We weigh seven signals.</span>
           </h2>
           <p className="text-lg text-white/70 font-light leading-relaxed">

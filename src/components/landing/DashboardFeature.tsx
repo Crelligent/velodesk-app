@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { Gauge, ListChecks, CircleDashed, Plug, Target, Presentation, FileSpreadsheet, Lock } from 'lucide-react'
 import { useScrollReveal } from '@/hooks/useScrollAnimations'
@@ -8,17 +9,54 @@ import { LIVE_INTEGRATIONS } from './liveIntegrations'
 import { SIGNALS, bandFor } from './pmfModel'
 import { PRIMARY_CTA } from './ctaStyles'
 
-/** Sample values only. Referral has no data, so it is left out of the score, exactly as the live dashboard does. */
-const SAMPLE_SCORE = 68
-const SAMPLE_VALUES: Record<string, number | null> = {
-  retention: 74,
-  revenueGrowth: 71,
-  nps: 62,
-  engagement: 66,
-  timeToValue: 58,
-  expansion: 64,
-  referral: null,
-}
+/** Sample scenarios visitors can toggle between. Referral has no data on Emerging so callout #3 stays clear. */
+const SCENARIOS = [
+  {
+    id: 'pre-pmf',
+    label: 'Pre-PMF',
+    score: 41,
+    updated: 'Updated 10 Oct 2026',
+    values: {
+      retention: 38,
+      revenueGrowth: 44,
+      nps: 49,
+      engagement: 42,
+      timeToValue: 35,
+      expansion: 36,
+      referral: null,
+    } as Record<string, number | null>,
+  },
+  {
+    id: 'emerging',
+    label: 'Emerging PMF',
+    score: 68,
+    updated: 'Updated 10 Oct 2026',
+    values: {
+      retention: 74,
+      revenueGrowth: 71,
+      nps: 62,
+      engagement: 66,
+      timeToValue: 58,
+      expansion: 64,
+      referral: null,
+    } as Record<string, number | null>,
+  },
+  {
+    id: 'strong',
+    label: 'Strong PMF',
+    score: 84,
+    updated: 'Updated 10 Oct 2026',
+    values: {
+      retention: 89,
+      revenueGrowth: 86,
+      nps: 78,
+      engagement: 85,
+      timeToValue: 81,
+      expansion: 84,
+      referral: null,
+    } as Record<string, number | null>,
+  },
+]
 const SAMPLE_SOURCES = ['paystack', 'mixpanel', 'intercom']
 
 /** Same labels as the live dashboard (src/app/dashboard/page.tsx). */
@@ -74,8 +112,10 @@ function Marker({ n, className = '' }: { n: number; className?: string }) {
 
 export default function DashboardFeature() {
   const { ref, isVisible } = useScrollReveal(0.1)
-  const band = bandFor(SAMPLE_SCORE)
-  const used = SIGNALS.filter((s) => SAMPLE_VALUES[s.key] !== null).length
+  const [scenarioIdx, setScenarioIdx] = useState(1)
+  const scenario = SCENARIOS[scenarioIdx]
+  const band = bandFor(scenario.score)
+  const used = SIGNALS.filter((s) => scenario.values[s.key] !== null).length
   const sources = SAMPLE_SOURCES.map((id) => LIVE_INTEGRATIONS.find((i) => i.id === id)).filter(
     (i): i is (typeof LIVE_INTEGRATIONS)[number] => Boolean(i),
   )
@@ -94,10 +134,12 @@ export default function DashboardFeature() {
 
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          <span className="mb-5 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 font-dm-mono text-[11px] uppercase tracking-widest text-white/70">
-            The dashboard
-          </span>
-          <h2 id="dashboard-heading" className="mb-6 text-4xl font-medium leading-[1.1] tracking-tight md:text-6xl">
+          <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            03 · The dashboard
+            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          </div>
+          <h2 id="dashboard-heading" className="mb-6 text-4xl font-medium leading-[1.1] tracking-[-0.025em] md:text-6xl">
             Your score,{' '}
             <span className="bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text font-instrument font-normal italic text-transparent">
               and exactly what&apos;s behind it.
@@ -106,6 +148,30 @@ export default function DashboardFeature() {
           <p className="text-lg font-light leading-relaxed text-white/70">
             Log in and see where you stand in seconds. Every number on the screen comes from a tool you connected.
           </p>
+        </div>
+
+        {/* Interactive stage switcher */}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Sample startup stages">
+          {SCENARIOS.map((item, idx) => {
+            const active = idx === scenarioIdx
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setScenarioIdx(idx)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-dm-mono text-[11px] uppercase tracking-wider transition-all ${
+                  active
+                    ? 'border border-[#7B61FF]/50 bg-[#7B61FF]/15 text-white shadow-[0_0_20px_rgba(123,97,255,0.2)]'
+                    : 'border border-white/10 bg-white/[0.02] text-white/60 hover:border-white/20 hover:text-white/90'
+                }`}
+              >
+                <span>{item.label}</span>
+                <span className={active ? 'text-[#A5B4FC]' : 'text-white/40'}>· {item.score}</span>
+              </button>
+            )
+          })}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
@@ -135,28 +201,28 @@ export default function DashboardFeature() {
                   <div className="relative flex min-w-[140px] flex-col items-center justify-center border-white/5 md:border-r md:pr-8">
                     <Marker n={1} className="-left-2 -top-2 md:-left-3" />
                     <div className="mb-1 text-[10px] uppercase tracking-widest text-white/55">PMF Score</div>
-                    <div className="bg-gradient-to-r from-[#7B61FF] to-[#38BDF8] bg-clip-text text-5xl font-light tabular-nums tracking-tighter text-transparent">
-                      {SAMPLE_SCORE}
+                    <div className="bg-gradient-to-r from-[#7B61FF] to-[#38BDF8] bg-clip-text text-5xl font-light tabular-nums tracking-tighter text-transparent transition-all duration-300">
+                      {scenario.score}
                     </div>
                     <div className="mt-1 text-[12px] text-white/85">{band.label}</div>
                     <div className="mt-1 text-[10px] text-white/55">
                       Based on {used} of {SIGNALS.length} signals
                     </div>
-                    <div className="mt-2 text-[10px] text-white/55">Updated 10 Oct 2026</div>
+                    <div className="mt-2 text-[10px] text-white/55">{scenario.updated}</div>
                   </div>
 
                   <div className="relative flex-1">
                     <Marker n={2} className="left-0 -top-7" />
                     <dl className="grid grid-cols-1 content-center gap-y-3 pb-3">
                       {SIGNALS.map((s) => {
-                        const v = SAMPLE_VALUES[s.key]
+                        const v = scenario.values[s.key]
                         return (
                           <div key={s.key} className="relative flex items-center justify-between gap-3 text-[11px]">
                             <dt className="w-24 shrink-0 text-white/60 sm:w-28">{DASH_LABELS[s.key] ?? s.label}</dt>
                             <dd className="flex flex-1 items-center gap-3">
                               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/5" aria-hidden="true">
                                 {v !== null ? (
-                                  <div className="h-full rounded-full bg-gradient-to-r from-[#7B61FF]/80 to-[#38BDF8]/80" style={{ width: `${v}%` }} />
+                                  <div className="h-full rounded-full bg-gradient-to-r from-[#7B61FF]/85 to-[#38BDF8]/85 transition-all duration-500 ease-out" style={{ width: `${v}%` }} />
                                 ) : (
                                   <div className="h-full w-full rounded-full border border-dashed border-white/15" />
                                 )}
@@ -192,7 +258,7 @@ export default function DashboardFeature() {
                 </div>
               </div>
               <figcaption className="sr-only">
-                A sample Velodesk dashboard: PMF Score {SAMPLE_SCORE} ({band.label}), a bar for each signal, Referral marked No data, and three connected tools.
+                A sample Velodesk dashboard: PMF Score {scenario.score} ({band.label}), a bar for each signal, Referral marked No data, and three connected tools.
               </figcaption>
             </figure>
           </div>

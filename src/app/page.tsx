@@ -7,6 +7,7 @@ import VelodeskAI from '@/components/landing/VelodeskAI'
 import ScoreDimensions from '@/components/landing/ScoreDimensions'
 import DataroomFeature from '@/components/landing/DataroomFeature'
 import PersonaTabs from '@/components/landing/PersonaTabs'
+import FinalCTA from '@/components/landing/FinalCTA'
 import Footer from '@/components/landing/Footer'
 
 export default function LandingPage() {
@@ -21,6 +22,7 @@ export default function LandingPage() {
       <ScoreDimensions />
       <PersonaTabs />
       <DataroomFeature />
+      <FinalCTA />
       <Footer />
     </main>
   )

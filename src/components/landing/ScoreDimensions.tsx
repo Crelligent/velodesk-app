@@ -34,10 +34,14 @@ export default function ScoreDimensions() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
-          {/* Sample board report */}
+          {/* Sample board report framed inside an executive obsidian deck bezel */}
           <div ref={leftRef} className="order-2 lg:order-1 relative motion-reduce:!opacity-100 motion-reduce:!transform-none" style={reveal(leftVisible, -60)}>
-            <div aria-hidden="true" className="absolute -inset-6 rounded-[40px] bg-gradient-to-tr from-[#7B61FF]/25 to-[#38BDF8]/15 blur-3xl" />
-            <figure className="relative w-full rounded-2xl bg-white text-[#111827] p-5 sm:p-8 -rotate-1 hover:rotate-0 transition-transform duration-500 motion-reduce:rotate-0 shadow-2xl shadow-[#7B61FF]/20">
+            <div aria-hidden="true" className="absolute -inset-6 rounded-[40px] bg-gradient-to-tr from-[#7B61FF]/20 to-[#38BDF8]/15 blur-3xl" />
+            <div className="relative rounded-3xl border border-white/10 bg-[#080A12]/90 p-3 sm:p-5 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
+              {/* Subtle stacked slide layers behind the active board slide */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-2 bottom-6 rounded-2xl border border-white/10 bg-white/[0.04] -rotate-2" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-3 bottom-5 rounded-2xl border border-white/10 bg-white/[0.06] rotate-1" />
+              <figure className="relative w-full rounded-2xl bg-[#FAF9F6] text-[#111827] p-5 sm:p-8 -rotate-1 hover:rotate-0 transition-transform duration-500 motion-reduce:rotate-0 shadow-2xl shadow-black/50 ring-1 ring-black/5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-[#6A4FF0] to-[#3E6BD8] flex items-center justify-center">
@@ -96,11 +100,15 @@ export default function ScoreDimensions() {
                 </span>
               </figcaption>
             </figure>
+            </div>
           </div>
 
           <div ref={rightRef} className="order-1 lg:order-2 motion-reduce:!opacity-100 motion-reduce:!transform-none" style={reveal(rightVisible, 60, 0.15)}>
-            <p className="mb-4 font-dm-mono text-xs uppercase tracking-widest text-[#8FA8F5]">Board reports</p>
-            <h2 id="report-heading" className="text-4xl md:text-5xl font-medium tracking-tight leading-[1.1] mb-6">
+            <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+              05 · Board reports
+            </div>
+            <h2 id="report-heading" className="text-4xl md:text-5xl font-medium tracking-[-0.025em] leading-[1.1] mb-6">
               <span className="text-white">The only slide your board</span>
               <br />
               <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">

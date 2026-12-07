@@ -44,8 +44,11 @@ export default function TheContrast() {
       <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 items-center">
           <div ref={leftRef} style={reveal(leftVisible, -60)} className="motion-reduce:!opacity-100 motion-reduce:!transform-none">
-            <p className="mb-4 font-dm-mono text-xs uppercase tracking-widest text-[#8FA8F5]">Integrations</p>
-            <h2 id="integrations-heading" className="text-4xl md:text-5xl font-medium tracking-tight leading-[1.1] mb-6">
+            <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
+              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+              02 · Integrations
+            </div>
+            <h2 id="integrations-heading" className="text-4xl md:text-5xl font-medium tracking-[-0.025em] leading-[1.1] mb-6">
               <span className="text-white">{LIVE_COUNT} tools, one score.</span>
               <br />
               <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">
