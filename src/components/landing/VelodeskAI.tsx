@@ -52,8 +52,8 @@ const RULES = [
 function StatusPill({ label, tone }: { label: string; tone: 'live' | 'soon' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-dm-mono text-[10px] uppercase tracking-wider ${
-        tone === 'live' ? 'border-[#34D399]/30 bg-[#34D399]/10 text-[#6EE7B7]' : 'border-white/15 bg-white/5 text-white/70'
+      className={`inline-flex items-center gap-1.5 font-dm-mono text-[10px] uppercase tracking-[0.16em] ${
+        tone === 'live' ? 'text-[#6EE7B7]' : 'text-white/50'
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tone === 'live' ? 'bg-[#34D399]' : 'bg-white/40'}`} aria-hidden="true" />
@@ -151,7 +151,7 @@ export default function VelodeskAI() {
                   </span>
                   <span className="text-sm font-medium">Velodesk AI</span>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-dm-mono text-[10px] uppercase tracking-wider text-white/75">
+                <span className="font-dm-mono text-[10px] uppercase tracking-widest text-white/50">
                   Sample conversation
                 </span>
               </div>
@@ -188,8 +188,8 @@ export default function VelodeskAI() {
                   </div>
                 </div>
 
-                {/* Clickable prompt pills */}
-                <div className="flex flex-wrap gap-1.5 pt-1" role="tablist" aria-label="Try a sample question">
+                {/* Clickable prompt tabs (minimal hairline tabs, no pills) */}
+                <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-white/10 pt-3" role="tablist" aria-label="Try a sample question">
                   {SAMPLE_PROMPTS.map((p, idx) => {
                     const selected = idx === promptIdx
                     return (
@@ -199,10 +199,10 @@ export default function VelodeskAI() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setPromptIdx(idx)}
-                        className={`rounded-full border px-3 py-1 text-[11px] transition-all ${
+                        className={`text-left text-[11px] pb-0.5 transition-colors ${
                           selected
-                            ? 'border-[#7B61FF]/50 bg-[#7B61FF]/15 text-white'
-                            : 'border-white/10 bg-white/[0.02] text-white/60 hover:border-white/25 hover:text-white/90'
+                            ? 'text-white border-b border-[#7B61FF]'
+                            : 'text-white/50 hover:text-white/85 border-b border-transparent'
                         }`}
                       >
                         {p.shortLabel}

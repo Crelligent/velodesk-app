@@ -53,7 +53,7 @@ export default function DataroomFeature() {
                     <div className="text-white font-medium text-lg">Your Startup</div>
                     <div className="text-xs text-white/60">Read-only PMF Score link</div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-white/5 text-white/80 text-[11px] font-dm-mono border border-white/10 uppercase tracking-wider">
+                  <span className="font-dm-mono text-[10px] text-white/50 uppercase tracking-widest">
                     Sample
                   </span>
                 </div>

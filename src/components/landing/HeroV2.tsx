@@ -111,22 +111,22 @@ export default function HeroV2() {
             </span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.03] px-1.5 py-1 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="hidden lg:flex items-center gap-8">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                className="rounded-full px-3.5 py-1.5 text-[13px] text-white/75 hover:bg-white/[0.07] hover:text-white transition-all"
+                className="text-[13px] text-white/70 hover:text-white transition-colors"
               >
                 {l.label}
               </Link>
             ))}
           </div>
 
-          <div className="flex items-center gap-2.5 md:gap-3 relative z-10">
+          <div className="flex items-center gap-4 md:gap-5 relative z-10">
             <Link
               href="/login"
-              className="hidden md:inline-flex items-center rounded-full border border-white/10 bg-white/[0.02] px-4 py-2 text-[13px] font-medium text-white/80 hover:border-white/25 hover:bg-white/[0.06] hover:text-white transition-all"
+              className="hidden md:inline text-[13px] font-medium text-white/75 hover:text-white transition-colors"
             >
               Sign in
             </Link>
@@ -165,14 +165,7 @@ export default function HeroV2() {
       </nav>
 
       {/* HERO CONTENT */}
-      <section className="relative z-10 flex flex-col items-center justify-center pt-32 md:pt-44 pb-14 px-4 md:px-6 text-center">
-        <div className="animate-fade-up mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" aria-hidden="true" />
-          <span className="font-dm-mono text-[11px] uppercase tracking-[0.18em] text-white/75">
-            Live Product-Market Fit Telemetry
-          </span>
-        </div>
-
+      <section className="relative z-10 flex flex-col items-center justify-center pt-32 md:pt-48 pb-14 px-4 md:px-6 text-center">
         <h1 className="animate-fade-up text-[2.6rem] sm:text-5xl md:text-7xl lg:text-[84px] font-medium tracking-[-0.03em] leading-[1.02] md:leading-[0.96] mb-6 max-w-5xl">
           <span className="text-[#F5F4F0]">Your startup has</span>{' '}
           <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent pr-1">a score.</span>
@@ -217,7 +210,7 @@ export default function HeroV2() {
                 sizes="(min-width: 1152px) 1152px, 100vw"
                 className="w-full h-auto"
               />
-              <span className="absolute right-3 top-3 md:right-5 md:top-5 rounded-full border border-white/15 bg-[#04060D]/90 px-3 py-1 font-dm-mono text-[11px] uppercase tracking-wider text-white backdrop-blur">
+              <span className="absolute right-3 top-3 md:right-5 md:top-5 rounded-md border border-white/10 bg-[#04060D]/85 px-2.5 py-1 font-dm-mono text-[10px] uppercase tracking-widest text-white/70 backdrop-blur">
                 Sample data
               </span>
             </div>

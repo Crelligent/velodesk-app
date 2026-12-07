@@ -150,8 +150,8 @@ export default function DashboardFeature() {
           </p>
         </div>
 
-        {/* Interactive stage switcher */}
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Sample startup stages">
+        {/* Interactive stage switcher (clean editorial underline tabs, no pills) */}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-6 border-b border-white/10 pb-3" role="tablist" aria-label="Sample startup stages">
           {SCENARIOS.map((item, idx) => {
             const active = idx === scenarioIdx
             return (
@@ -161,14 +161,14 @@ export default function DashboardFeature() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setScenarioIdx(idx)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-dm-mono text-[11px] uppercase tracking-wider transition-all ${
+                className={`relative pb-3 -mb-[13px] inline-flex items-center gap-2 font-dm-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
                   active
-                    ? 'border border-[#7B61FF]/50 bg-[#7B61FF]/15 text-white shadow-[0_0_20px_rgba(123,97,255,0.2)]'
-                    : 'border border-white/10 bg-white/[0.02] text-white/60 hover:border-white/20 hover:text-white/90'
+                    ? 'text-white border-b-2 border-[#7B61FF]'
+                    : 'text-white/50 hover:text-white/85 border-b-2 border-transparent'
                 }`}
               >
                 <span>{item.label}</span>
-                <span className={active ? 'text-[#A5B4FC]' : 'text-white/40'}>· {item.score}</span>
+                <span className={active ? 'text-[#A5B4FC]' : 'text-white/35'}>· {item.score}</span>
               </button>
             )
           })}
@@ -190,7 +190,7 @@ export default function DashboardFeature() {
                   <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span className="truncate">velodesk.crelligent.com/dashboard</span>
                 </div>
-                <span className="ml-auto shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-dm-mono text-[10px] uppercase tracking-wider text-white/75">
+                <span className="ml-auto shrink-0 font-dm-mono text-[10px] uppercase tracking-widest text-white/50">
                   Sample data
                 </span>
               </div>
