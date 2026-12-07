@@ -86,25 +86,25 @@ function PersonaCard({ icon: Icon, title, headline, description, graphic: Graphi
   return (
     <div
       ref={ref}
-      className={`rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/[0.035] p-6 md:p-8 flex flex-col gap-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
+      className={`rounded-2xl bg-white border border-[#E5E3DC] hover:border-[#4338CA]/35 shadow-[0_10px_32px_rgba(17,19,24,0.05)] p-6 md:p-8 flex flex-col gap-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
     >
-      <div className="rounded-xl border border-white/5 bg-gradient-to-br from-[#7B61FF]/[0.08] to-[#38BDF8]/[0.03] p-4">
+      <div className="rounded-xl border border-white/10 bg-[#070912] p-4 shadow-inner">
         <Graphic />
       </div>
 
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#7B61FF]/20 to-[#38BDF8]/10 border border-white/5 flex items-center justify-center">
-          <Icon className="w-4 h-4 text-[#8FA8F5]" />
+        <span aria-hidden="true" className="w-9 h-9 rounded-lg bg-[#EEF2FF] border border-[#C7D2FE]/60 flex items-center justify-center">
+          <Icon className="w-4 h-4 text-[#4338CA]" />
         </span>
-        <span className="text-xs font-dm-mono tracking-widest uppercase text-white/70">{title}</span>
+        <span className="text-xs font-dm-mono tracking-widest uppercase text-[#525866]">{title}</span>
       </div>
 
-      <h3 className="text-xl font-semibold text-white leading-snug">{headline}</h3>
+      <h3 className="text-xl font-medium text-[#111318] leading-snug">{headline}</h3>
 
-      <p className="text-white/70 text-sm leading-relaxed font-light">{description}</p>
+      <p className="text-[#525866] text-sm leading-relaxed font-light">{description}</p>
     </div>
   )
 }
@@ -113,7 +113,7 @@ export default function PersonaTabs() {
   const { ref: headerRef, isVisible: headerVisible } = useScrollReveal(0.15)
 
   return (
-    <section aria-labelledby="personas-heading" className="bg-[#04060D] py-24 border-t border-white/5">
+    <section aria-labelledby="personas-heading" className="bg-[#F4F2EC] py-24 md:py-28 border-t border-[#E6E4DD]">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div
           ref={headerRef}
@@ -121,15 +121,15 @@ export default function PersonaTabs() {
             headerVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
-          <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
-            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#4338CA]">
+            <span className="h-px w-6 bg-[#111318]/20" aria-hidden="true" />
             06 · Built for teams
-            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            <span className="h-px w-6 bg-[#111318]/20" aria-hidden="true" />
           </div>
-          <h2 id="personas-heading" className="text-3xl md:text-4xl font-light text-[#F5F4F0] tracking-[-0.02em]">
+          <h2 id="personas-heading" className="text-3xl md:text-5xl font-medium text-[#111318] tracking-[-0.025em]">
             Built for the people who need it most.
           </h2>
-          <p className="mt-4 text-xl font-instrument italic bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">
+          <p className="mt-4 text-2xl font-instrument italic text-[#4338CA]">
             Every role. One score.
           </p>
         </div>

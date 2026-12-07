@@ -6,18 +6,20 @@ interface WavyBackgroundProps {
   rotation?: number;
   opacity?: number;
   className?: string;
-  gradientColors?: [string, string, string, string, string];
+  gradientColors?: string[];
   scale?: number;
   offsetY?: string;
   animate?: boolean;
 }
 
-const DEFAULT_COLORS: [string, string, string, string, string] = [
-  'rgba(123, 97, 255, 0)',     // Transparent #7B61FF
-  'rgba(123, 97, 255, 0.7)',   // #7B61FF
-  'rgba(91, 141, 239, 0.7)',   // #5B8DEF
-  'rgba(56, 189, 248, 0.7)',   // #38BDF8
-  'rgba(56, 189, 248, 0)',     // Transparent #38BDF8
+const DEFAULT_COLORS: string[] = [
+  'rgba(251, 146, 60, 0)',      // Transparent warm coral
+  'rgba(251, 146, 60, 0.72)',   // Warm coral-amber (#FB923C)
+  'rgba(236, 72, 153, 0.72)',   // Vibrant rose-magenta (#EC4899)
+  'rgba(123, 97, 255, 0.80)',   // Electric violet (#7B61FF)
+  'rgba(56, 189, 248, 0.78)',   // Luminous cyan (#38BDF8)
+  'rgba(52, 211, 153, 0.68)',   // Emerald mint (#34D399)
+  'rgba(52, 211, 153, 0)',      // Transparent emerald
 ]
 
 const LOGICAL_WIDTH = 1440
@@ -49,12 +51,11 @@ export default function WavyBackground({
     canvas.height = LOGICAL_HEIGHT * dpr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    const gradient = ctx.createLinearGradient(0, 0, LOGICAL_WIDTH, 0)
-    gradient.addColorStop(0, gradientColors[0])
-    gradient.addColorStop(0.2, gradientColors[1])
-    gradient.addColorStop(0.5, gradientColors[2])
-    gradient.addColorStop(0.8, gradientColors[3])
-    gradient.addColorStop(1, gradientColors[4])
+    const gradient = ctx.createLinearGradient(0, 120, LOGICAL_WIDTH, LOGICAL_HEIGHT - 120)
+    const count = Math.max(gradientColors.length - 1, 1)
+    gradientColors.forEach((color, idx) => {
+      gradient.addColorStop(idx / count, color)
+    })
 
     const drawFrame = (t: number) => {
       ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)

@@ -125,33 +125,30 @@ export default function DashboardFeature() {
       id="dashboard"
       ref={ref}
       aria-labelledby="dashboard-heading"
-      className={`relative overflow-hidden border-t border-white/5 bg-[#04060D] py-24 text-white transition-all duration-1000 motion-reduce:transition-none ${
+      className={`relative overflow-hidden border-t border-[#E6E4DD] bg-[#FAF9F6] py-24 md:py-28 text-[#111318] transition-all duration-1000 motion-reduce:transition-none ${
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
       }`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-20 h-[520px] w-[520px] rounded-full bg-[#7B61FF]/10 blur-[140px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-[#38BDF8]/5 blur-[120px]" />
-
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
-            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+          <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#4338CA]">
+            <span className="h-px w-6 bg-[#111318]/20" aria-hidden="true" />
             03 · The dashboard
-            <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            <span className="h-px w-6 bg-[#111318]/20" aria-hidden="true" />
           </div>
-          <h2 id="dashboard-heading" className="mb-6 text-4xl font-medium leading-[1.1] tracking-[-0.025em] md:text-6xl">
+          <h2 id="dashboard-heading" className="mb-6 text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[#111318] md:text-6xl">
             Your score,{' '}
-            <span className="bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text font-instrument font-normal italic text-transparent">
+            <span className="font-instrument font-normal italic text-[#4338CA]">
               and exactly what&apos;s behind it.
             </span>
           </h2>
-          <p className="text-lg font-light leading-relaxed text-white/70">
+          <p className="text-lg font-light leading-relaxed text-[#525866]">
             Log in and see where you stand in seconds. Every number on the screen comes from a tool you connected.
           </p>
         </div>
 
-        {/* Interactive stage switcher (clean editorial underline tabs, no pills) */}
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-6 border-b border-white/10 pb-3" role="tablist" aria-label="Sample startup stages">
+        {/* Interactive stage switcher (clean editorial underline tabs) */}
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-6 border-b border-[#E5E3DC] pb-3" role="tablist" aria-label="Sample startup stages">
           {SCENARIOS.map((item, idx) => {
             const active = idx === scenarioIdx
             return (
@@ -163,23 +160,21 @@ export default function DashboardFeature() {
                 onClick={() => setScenarioIdx(idx)}
                 className={`relative pb-3 -mb-[13px] inline-flex items-center gap-2 font-dm-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
                   active
-                    ? 'text-white border-b-2 border-[#7B61FF]'
-                    : 'text-white/50 hover:text-white/85 border-b-2 border-transparent'
+                    ? 'text-[#111318] border-b-2 border-[#4338CA]'
+                    : 'text-[#6B7280] hover:text-[#111318] border-b-2 border-transparent'
                 }`}
               >
                 <span>{item.label}</span>
-                <span className={active ? 'text-[#A5B4FC]' : 'text-white/35'}>· {item.score}</span>
+                <span className={active ? 'text-[#4338CA]' : 'text-[#9CA3AF]'}>· {item.score}</span>
               </button>
             )
           })}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
-          {/* Sample of the real dashboard screen */}
-          <div className="relative">
-            <div aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#7B61FF]/25 to-[#38BDF8]/20 opacity-40 blur-3xl" />
-
-            <figure className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#090A10] shadow-2xl">
+          {/* Dark obsidian browser window framed on warm alabaster */}
+          <div className="relative text-white">
+            <figure className="relative overflow-hidden rounded-2xl border border-[#111318]/15 bg-[#090A10] shadow-[0_32px_80px_rgba(17,19,24,0.22)]">
               <div className="flex items-center gap-3 border-b border-white/5 bg-[#0E1018] px-4 py-3">
                 <div aria-hidden="true" className="flex shrink-0 gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-full bg-white/20" />
@@ -266,19 +261,19 @@ export default function DashboardFeature() {
           {/* What each numbered part does */}
           <ol className="space-y-3">
             {FEATURES.map((f, i) => (
-              <li key={f.title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#090A10] p-5 transition hover:border-[#7B61FF]/40">
+              <li key={f.title} className="flex gap-4 rounded-2xl border border-[#E5E3DC] bg-white p-5 shadow-[0_6px_24px_rgba(17,19,24,0.04)] transition hover:border-[#4338CA]/40">
                 <span
                   aria-hidden="true"
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7B61FF] to-[#38BDF8] font-dm-mono text-[11px] font-medium text-white"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4338CA] font-dm-mono text-[11px] font-medium text-white"
                 >
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="mb-1 flex items-center gap-2 text-base font-medium text-white">
-                    <f.icon className="h-4 w-4 text-[#A5B4FC]" strokeWidth={1.75} aria-hidden="true" />
+                  <h3 className="mb-1 flex items-center gap-2 text-base font-medium text-[#111318]">
+                    <f.icon className="h-4 w-4 text-[#4338CA]" strokeWidth={1.75} aria-hidden="true" />
                     {f.title}
                   </h3>
-                  <p className="text-sm font-light leading-relaxed text-white/70">{f.text}</p>
+                  <p className="text-sm font-light leading-relaxed text-[#525866]">{f.text}</p>
                 </div>
               </li>
             ))}
@@ -288,12 +283,12 @@ export default function DashboardFeature() {
         {/* Benefits */}
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {BENEFITS.map((b) => (
-            <div key={b.title} className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#7B61FF]/20 to-[#38BDF8]/20">
-                <b.icon className="h-5 w-5 text-[#A5B4FC]" strokeWidth={1.5} aria-hidden="true" />
+            <div key={b.title} className="rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-[0_8px_28px_rgba(17,19,24,0.04)]">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] border border-[#C7D2FE]/60">
+                <b.icon className="h-5 w-5 text-[#4338CA]" strokeWidth={1.5} aria-hidden="true" />
               </div>
-              <h3 className="mb-1 text-lg font-light text-white">{b.title}</h3>
-              <p className="text-sm font-light leading-relaxed text-white/65">{b.text}</p>
+              <h3 className="mb-1 text-lg font-medium text-[#111318]">{b.title}</h3>
+              <p className="text-sm font-light leading-relaxed text-[#525866]">{b.text}</p>
             </div>
           ))}
         </div>

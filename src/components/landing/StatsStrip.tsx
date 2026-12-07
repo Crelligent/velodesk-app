@@ -19,7 +19,7 @@ export default function StatsStrip() {
   const { ref, isVisible } = useScrollReveal(0.2)
 
   return (
-    <section ref={ref} aria-label="Velodesk at a glance" className="bg-[#04060D] py-16 md:py-20 border-t border-white/5">
+    <section ref={ref} aria-label="Velodesk at a glance" className="bg-[#FAF9F6] py-16 md:py-20 border-t border-[#E6E4DD]">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <dl
           className={`grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 md:gap-10 text-center transition-all duration-700 ease-out motion-reduce:transition-none ${
@@ -30,14 +30,14 @@ export default function StatsStrip() {
             const Icon = stat.icon
             return (
               <div key={stat.label} className="flex flex-col-reverse items-center gap-3">
-                <dt className="text-white/70 text-xs md:text-sm font-dm-mono uppercase tracking-widest max-w-[14ch] md:max-w-none leading-snug">
+                <dt className="text-[#525866] text-xs md:text-sm font-dm-mono uppercase tracking-widest max-w-[14ch] md:max-w-none leading-snug">
                   {stat.label}
                 </dt>
                 <dd className="flex flex-col items-center gap-3">
-                  <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#7B61FF]/20 to-[#38BDF8]/10">
-                    <Icon className="h-5 w-5 text-[#8FA8F5]" />
+                  <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E3DC] bg-white shadow-sm">
+                    <Icon className="h-5 w-5 text-[#4338CA]" />
                   </span>
-                  <span className="text-4xl md:text-6xl font-light bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent whitespace-nowrap">
+                  <span className="text-4xl md:text-6xl font-light tracking-tight text-[#111318] whitespace-nowrap">
                     {stat.value}
                   </span>
                 </dd>

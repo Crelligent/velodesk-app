@@ -41,27 +41,17 @@ export default function ScoreDimensions() {
   return (
     <section
       aria-labelledby="report-heading"
-      className="relative bg-[#04060D] text-white py-28 md:py-36 overflow-hidden border-t border-white/5"
+      className="relative bg-[#FAF9F6] text-[#111318] py-28 md:py-36 overflow-hidden border-t border-[#E6E4DD]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-1/2 h-[540px] w-[540px] -translate-y-1/2 rounded-full bg-[#7B61FF]/[0.07] blur-[150px]"
-      />
-
       <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)] gap-14 lg:gap-16 items-center">
-          {/* Executive Obsidian Board Dossier */}
+          {/* Executive Obsidian Board Dossier framed against Warm Alabaster */}
           <div
             ref={leftRef}
-            className="order-2 lg:order-1 relative motion-reduce:!opacity-100 motion-reduce:!transform-none"
+            className="order-2 lg:order-1 relative text-white motion-reduce:!opacity-100 motion-reduce:!transform-none"
             style={reveal(leftVisible, -50)}
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-[#7B61FF]/15 via-transparent to-[#38BDF8]/10 blur-2xl"
-            />
-
-            <figure className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#070912] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
+            <figure className="relative overflow-hidden rounded-2xl border border-[#111318]/15 bg-[#070912] shadow-[0_32px_90px_rgba(17,19,24,0.24)]">
               {/* Top specular hairline */}
               <div
                 aria-hidden="true"
@@ -235,35 +225,35 @@ export default function ScoreDimensions() {
             className="order-1 lg:order-2 motion-reduce:!opacity-100 motion-reduce:!transform-none"
             style={reveal(rightVisible, 50, 0.15)}
           >
-            <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#8FA8F5]">
-              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+            <div className="mb-4 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#4338CA]">
+              <span className="h-px w-6 bg-[#111318]/20" aria-hidden="true" />
               05 · Board reports
             </div>
             <h2 id="report-heading" className="text-4xl md:text-5xl font-medium tracking-[-0.025em] leading-[1.08] mb-6">
-              <span className="text-[#F5F4F0]">The only briefing your board</span>
+              <span className="text-[#111318]">The only briefing your board</span>
               <br />
-              <span className="font-instrument italic font-normal bg-gradient-to-r from-[#7B61FF] via-[#5B8DEF] to-[#38BDF8] bg-clip-text text-transparent">
+              <span className="font-instrument italic font-normal text-[#4338CA]">
                 actually wants to read.
               </span>
             </h2>
-            <p className="text-lg text-white/70 font-light leading-relaxed mb-8 max-w-xl">
+            <p className="text-lg text-[#525866] font-light leading-relaxed mb-8 max-w-xl">
               Export an institutional-grade PMF briefing straight from your live tools: composite score, 6-month trajectory, signal-by-signal attribution, and transparent data coverage.
             </p>
 
-            <ul className="mb-10 space-y-3 text-sm font-light text-white/75">
+            <ul className="mb-10 space-y-3 text-sm font-light text-[#374151]">
               {[
                 'Every metric tagged with its live API source',
                 'Quarter-over-quarter deltas calculated automatically',
                 'Missing signals marked clearly—never interpolated',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#38BDF8]" strokeWidth={1.75} aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" strokeWidth={1.75} aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
 
-            <Link href="/signup" className="inline-flex items-center gap-2 font-medium text-[#A9B8FF] hover:text-white transition group">
+            <Link href="/signup" className="inline-flex items-center gap-2 font-medium text-[#4338CA] hover:text-[#111318] transition group">
               Start free trial
               <ArrowRight size={18} aria-hidden="true" className="transform group-hover:translate-x-1 transition" />
             </Link>
