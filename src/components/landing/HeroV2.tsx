@@ -12,8 +12,10 @@ import { PRIMARY_CTA, SECONDARY_CTA } from './ctaStyles'
 
 const NAV_LINKS = [
   { href: '/#how-it-works', label: 'How it works' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/#integrations', label: 'Integrations' },
+  { href: '/#velodesk-ai', label: 'Velodesk AI' },
   { href: '/investors', label: 'For investors' },
+  { href: '/pricing', label: 'Pricing' },
 ]
 
 const FEATURED_IDS = ['stripe', 'paystack', 'mixpanel', 'hubspot']
@@ -100,7 +102,7 @@ export default function HeroV2() {
             : 'bg-gradient-to-b from-[#04060D] via-[#04060D]/70 to-transparent border-b border-transparent'
         }`}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-4 md:px-8 md:py-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 md:px-8 md:py-4">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 relative z-10" aria-label="Velodesk home">
             <Image src="/velodesk%20(2).png" alt="" width={32} height={32} className="h-8 w-8" />
             <span className="flex flex-col justify-center">
@@ -109,25 +111,32 @@ export default function HeroV2() {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.03] px-1.5 py-1 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             {NAV_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-sm text-white/70 hover:text-white transition">
+              <Link
+                key={l.href}
+                href={l.href}
+                className="rounded-full px-3.5 py-1.5 text-[13px] text-white/75 hover:bg-white/[0.07] hover:text-white transition-all"
+              >
                 {l.label}
               </Link>
             ))}
           </div>
 
-          <div className="flex items-center gap-2 md:gap-4 relative z-10">
-            <Link href="/login" className="hidden md:inline text-sm font-medium text-white/80 hover:text-white transition">
+          <div className="flex items-center gap-2.5 md:gap-3 relative z-10">
+            <Link
+              href="/login"
+              className="hidden md:inline-flex items-center rounded-full border border-white/10 bg-white/[0.02] px-4 py-2 text-[13px] font-medium text-white/80 hover:border-white/25 hover:bg-white/[0.06] hover:text-white transition-all"
+            >
               Sign in
             </Link>
-            <Link href="/signup" className={`${PRIMARY_CTA} whitespace-nowrap px-4 py-2 text-sm`}>
+            <Link href="/signup" className={`${PRIMARY_CTA} whitespace-nowrap px-4 py-2 text-[13px] shadow-[0_0_20px_rgba(123,97,255,0.28)]`}>
               Start free trial
             </Link>
             <button
               ref={menuButtonRef}
               type="button"
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white focus-visible:outline-2 focus-visible:outline-white"
+              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white focus-visible:outline-2 focus-visible:outline-white"
               aria-expanded={menuOpen}
               aria-controls={menuId}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -138,7 +147,7 @@ export default function HeroV2() {
           </div>
         </div>
 
-        <div id={menuId} hidden={!menuOpen} className="md:hidden border-t border-white/5 px-4 pb-6">
+        <div id={menuId} hidden={!menuOpen} className="lg:hidden border-t border-white/5 px-4 pb-6">
           <ul className="flex flex-col py-2">
             {[...NAV_LINKS, { href: '/login', label: 'Sign in' }].map((l) => (
               <li key={l.href}>
