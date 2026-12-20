@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Target, Plus, Trash2, Sparkles, TrendingUp, AlertTriangle, CheckCircle2, FlaskConical } from 'lucide-react'
+import { predictCohortDecay } from '@/lib/predictive'
 
 interface GtmChannel {
     id: string
@@ -365,7 +366,7 @@ export default function GtmIntelligencePage() {
                         <thead>
                             <tr className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                                 <th className="text-left py-1.5 px-2">Channel</th>
-                                {['M0', 'M1', 'M2 (D60)', 'M3', 'M4', 'M5'].map((col) => (
+                                {['M0', 'M1', 'M2 (D60)', 'M3', 'M4', 'M5', 'M12 Asymptote', 'Half-Life'].map((col) => (
                                     <th key={col} className="text-center py-1.5 px-2">
                                         {col}
                                     </th>
@@ -375,6 +376,7 @@ export default function GtmIntelligencePage() {
                         <tbody>
                             {enriched.map((row) => {
                                 const d60 = row.day60Retention
+                                const decay = predictCohortDecay(d60)
                                 const m1 = Math.min(98, Math.round(d60 + (100 - d60) * 0.42))
                                 const m3 = Math.max(4, Math.round(d60 * 0.88))
                                 const m4 = Math.max(3, Math.round(d60 * 0.8))
@@ -400,6 +402,12 @@ export default function GtmIntelligencePage() {
                                                 </div>
                                             </td>
                                         ))}
+                                        <td className="py-2 px-2 text-center font-mono font-semibold text-white">
+                                            {decay.asymptoteM12}%
+                                        </td>
+                                        <td className="py-2 px-2 text-center font-mono text-zinc-300 whitespace-nowrap">
+                                            {decay.halfLifeMonths >= 24 ? '24+ mo' : `${decay.halfLifeMonths} mo`}
+                                        </td>
                                     </tr>
                                 )
                             })}

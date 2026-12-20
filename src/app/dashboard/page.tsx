@@ -6,6 +6,7 @@ import { DEMO_EMAILS } from '@/lib/demo'
 import { INTEGRATIONS } from '@/lib/integrations'
 import { DEMO_KPIS, DEMO_RETENTION, DEMO_SIGNALS, DEMO_ACTIONS, DEMO_GTM } from '@/lib/demo-overview'
 import { GtmPanel, type GtmPanelData } from '@/components/dashboard/GtmPanel'
+import { PmfHeatmapAndForecast } from '@/components/dashboard/PmfHeatmapAndForecast'
 
 // This page used to render hard-coded figures (PMF Score 84, MRR ₦142.5M/$142,500, NRR, CAC,
 // users, economics, TAM, competitors and a mock signal feed) to every user. Those were removed:
@@ -218,7 +219,7 @@ export default async function DashboardPage() {
     const change = previous !== null ? Math.round(latestScore.score) - previous : null
 
     return (
-        <div className="max-w-5xl mx-auto pb-24 bg-[#04060D] min-h-screen">
+        <div className="max-w-5xl mx-auto pb-24 min-h-screen">
             {/* PMF Score — latest row from pmf_scores */}
             <div className="flex flex-col md:flex-row gap-6 p-5 mb-4 bg-gradient-to-br from-white/[0.03] to-transparent border border-white/5 rounded-xl">
                 <div className="flex flex-col items-center justify-center md:pr-8 md:border-r border-white/5 min-w-[140px]">
@@ -295,6 +296,12 @@ export default async function DashboardPage() {
                 </section>
             )}
 
+            <PmfHeatmapAndForecast
+                currentScore={latestScore.score}
+                signals={Object.fromEntries(breakdownEntries)}
+                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
+            />
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                 {history.length > 1 && (
                     <section aria-labelledby="trend-heading" className={`${card} p-5 lg:col-span-2`}>
@@ -316,6 +323,12 @@ export default async function DashboardPage() {
                     </section>
                 )}
             </div>
+
+            <PmfHeatmapAndForecast
+                currentScore={latestScore.score}
+                signals={Object.fromEntries(breakdownEntries)}
+                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
+            />
 
             {isDemo && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
@@ -360,6 +373,12 @@ export default async function DashboardPage() {
                     </section>
                 </div>
             )}
+
+            <PmfHeatmapAndForecast
+                currentScore={latestScore.score}
+                signals={Object.fromEntries(breakdownEntries)}
+                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                 {isDemo && (
