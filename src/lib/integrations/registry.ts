@@ -24,12 +24,13 @@ import * as googleSearchConsole from './google-search-console'
 import * as metaAds from './meta-ads'
 import * as shopify from './shopify'
 import * as mailchimp from './mailchimp'
+import * as whatsapp from './whatsapp'
 
 export const PROVIDER_MODULES: Record<string, ProviderModule> = {
     stripe, paystack, flutterwave, chargebee, paddle, shopify,
     mixpanel, amplitude, posthog,
     'google-analytics': googleAnalytics, 'google-search-console': googleSearchConsole,
-    'meta-ads': metaAds, mailchimp,
+    whatsapp, 'meta-ads': metaAds, mailchimp,
     hubspot, pipedrive, close,
     intercom, zendesk, typeform, canny,
 }

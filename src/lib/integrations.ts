@@ -222,6 +222,14 @@ export const INTEGRATIONS: Integration[] = [
 
     // Go-to-Market, Ads & Commerce
     {
+        id: 'whatsapp', name: 'WhatsApp Business', description: 'Customer conversations, broadcasts, and GTM lead velocity via WhatsApp Cloud API', category: 'gtm', icon: '💬', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Customer Conversations (GTM)', 'Leads (GTM)'],
+        credentialFields: [
+            { key: 'wabaId', label: 'WhatsApp Business Account ID (WABA ID)', help: 'Meta Business Settings → Accounts → WhatsApp Accounts → copy the numeric ID.', placeholder: '102938475610293' },
+            { key: 'accessToken', label: 'Cloud API Access Token', help: 'Meta Business Settings → System Users → Generate Token with whatsapp_business_management permission.', secret: true },
+            { key: 'phoneNumberId', label: 'Phone Number ID (optional)', help: 'WhatsApp Manager → Phone Numbers → copy Phone Number ID to track quality rating.', required: false, placeholder: '109876543210987' },
+        ],
+    },
+    {
         id: 'meta-ads', name: 'Meta Ads (Instagram & Facebook)', description: 'Ad spend, clicks, and lead conversions for CAC vs. retention', category: 'gtm', icon: '📣', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Acquisition Spend (GTM)', 'Leads (GTM)'],
         credentialFields: [
             { key: 'adAccountId', label: 'Ad Account ID', help: 'Meta Ads Manager → top-left account dropdown (numbers only, e.g. 1234567890).', placeholder: '1234567890' },
