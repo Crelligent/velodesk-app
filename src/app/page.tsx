@@ -3,6 +3,7 @@ import StatsStrip from '@/components/landing/StatsStrip'
 import HowItWorks from '@/components/landing/HowItWorks'
 import TheContrast from '@/components/landing/TheContrast'
 import DashboardFeature from '@/components/landing/DashboardFeature'
+import GtmFeature from '@/components/landing/GtmFeature'
 import VelodeskAI from '@/components/landing/VelodeskAI'
 import ScoreDimensions from '@/components/landing/ScoreDimensions'
 import DataroomFeature from '@/components/landing/DataroomFeature'
@@ -18,6 +19,7 @@ export default function LandingPage() {
       <HowItWorks />
       <TheContrast />
       <DashboardFeature />
+      <GtmFeature />
       <VelodeskAI />
       <ScoreDimensions />
       <PersonaTabs />

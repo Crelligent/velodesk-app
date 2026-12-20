@@ -12,6 +12,7 @@ import { PRIMARY_CTA, SECONDARY_CTA } from './ctaStyles'
 
 const NAV_LINKS = [
   { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#gtm-intelligence', label: 'GTM Engine' },
   { href: '/#integrations', label: 'Integrations' },
   { href: '/#velodesk-ai', label: 'Velodesk AI' },
   { href: '/investors', label: 'For investors' },
@@ -174,8 +175,9 @@ export default function HeroV2() {
         </h1>
 
         <p className="animate-fade-up delay-200 text-lg md:text-xl font-light text-white/70 max-w-2xl mb-10 leading-relaxed">
-          Velodesk reads your payment, product and support data to calculate the single number investors care about:
-          your <strong className="text-[#F5F4F0] font-medium">PMF Score</strong>.
+          Velodesk reads your payment, product, and acquisition data to score both sides of startup traction:
+          your <strong className="text-[#F5F4F0] font-medium">PMF Score</strong> and your{' '}
+          <strong className="text-[#F5F4F0] font-medium">Go-to-Market (GTM) Engine</strong>.
         </p>
 
         <div className="animate-fade-up delay-300 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-16 md:mb-20">

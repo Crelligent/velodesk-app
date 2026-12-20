@@ -27,6 +27,7 @@ import {
     Menu,
     X,
     Bell,
+    Target,
 } from 'lucide-react'
 
 import AIAgentWindow from './AIAgentWindow'
@@ -43,6 +44,7 @@ const navSections: { id: string; title: string; railIcon: typeof LayoutDashboard
         railIcon: LayoutDashboard,
         items: [
             { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
+            { href: '/dashboard/gtm', icon: Target, label: 'GTM Intelligence' },
             { href: '/dashboard/pulse', icon: Activity, label: 'The Pulse', sample: true },
         ],
     },
