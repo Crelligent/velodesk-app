@@ -324,12 +324,6 @@ export default async function DashboardPage() {
                 )}
             </div>
 
-            <PmfHeatmapAndForecast
-                currentScore={latestScore.score}
-                signals={Object.fromEntries(breakdownEntries)}
-                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
-            />
-
             {isDemo && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                     <section aria-labelledby="cohort-heading" className={`${card} p-5`}>
@@ -373,12 +367,6 @@ export default async function DashboardPage() {
                     </section>
                 </div>
             )}
-
-            <PmfHeatmapAndForecast
-                currentScore={latestScore.score}
-                signals={Object.fromEntries(breakdownEntries)}
-                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
-            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                 {isDemo && (
