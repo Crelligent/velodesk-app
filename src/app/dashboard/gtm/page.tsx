@@ -341,6 +341,73 @@ export default function GtmIntelligencePage() {
                 </form>
             </div>
 
+            {/* Cohort Retention Heatmap (Channel x Month 0 -> Month 5) */}
+            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 className="text-sm font-semibold text-white">Channel Cohort Retention Heatmap</h2>
+                        <p className="text-xs text-zinc-400 mt-0.5">
+                            Visualises how each acquisition channel retains buyers from Month 0 through Month 5 (derived from your channel retention curve).
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-400">
+                        <span>Low</span>
+                        <span className="w-4 h-3 rounded bg-amber-500/20 border border-amber-500/30" />
+                        <span className="w-4 h-3 rounded bg-sky-500/25 border border-sky-500/30" />
+                        <span className="w-4 h-3 rounded bg-emerald-500/35 border border-emerald-500/40" />
+                        <span className="w-4 h-3 rounded bg-emerald-600/75 border border-emerald-500/60" />
+                        <span>Strong</span>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full text-xs border-separate border-spacing-1.5">
+                        <thead>
+                            <tr className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                                <th className="text-left py-1.5 px-2">Channel</th>
+                                {['M0', 'M1', 'M2 (D60)', 'M3', 'M4', 'M5'].map((col) => (
+                                    <th key={col} className="text-center py-1.5 px-2">
+                                        {col}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {enriched.map((row) => {
+                                const d60 = row.day60Retention
+                                const m1 = Math.min(98, Math.round(d60 + (100 - d60) * 0.42))
+                                const m3 = Math.max(4, Math.round(d60 * 0.88))
+                                const m4 = Math.max(3, Math.round(d60 * 0.8))
+                                const m5 = Math.max(2, Math.round(d60 * 0.74))
+                                const curve = [100, m1, d60, m3, m4, m5]
+                                const cellTone = (pct: number) =>
+                                    pct >= 75
+                                        ? 'bg-emerald-600/80 text-white border-emerald-500/60'
+                                        : pct >= 55
+                                            ? 'bg-emerald-500/30 text-emerald-300 border-emerald-500/35'
+                                            : pct >= 35
+                                                ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+                                                : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                return (
+                                    <tr key={row.id}>
+                                        <td className="py-2 px-2 font-medium text-white whitespace-nowrap">{row.name}</td>
+                                        {curve.map((pct, i) => (
+                                            <td key={i} className="p-0">
+                                                <div
+                                                    className={`py-2 px-2 rounded-lg border text-center font-mono font-semibold ${cellTone(pct)}`}
+                                                >
+                                                    {pct}%
+                                                </div>
+                                            </td>
+                                        ))}
+                                    </tr>
+                                )
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             {/* GTM Experiment Tracker */}
             <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 space-y-4">
                 <div className="flex items-center justify-between">

@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 
 // =================== TYPES ===================
 
-export type IntegrationCategory = 'analytics' | 'payments' | 'finance' | 'crm' | 'support' | 'sentiment'
+export type IntegrationCategory = 'analytics' | 'payments' | 'gtm' | 'finance' | 'crm' | 'support' | 'sentiment'
 
 export interface CredentialField {
     key: string
@@ -219,14 +219,38 @@ export const INTEGRATIONS: Integration[] = [
 
     // Customer Sentiment & Reviews
     { id: 'trustpilot', name: 'Trustpilot', description: 'B2B reviews and qualitative sentiment data', category: 'sentiment', icon: '⭐', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'Reading private review data needs an approved Trustpilot Business API (OAuth) app.' },
+
+    // Go-to-Market, Ads & Commerce
+    {
+        id: 'meta-ads', name: 'Meta Ads (Instagram & Facebook)', description: 'Ad spend, clicks, and lead conversions for CAC vs. retention', category: 'gtm', icon: '📣', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Acquisition Spend (GTM)', 'Leads (GTM)'],
+        credentialFields: [
+            { key: 'adAccountId', label: 'Ad Account ID', help: 'Meta Ads Manager → top-left account dropdown (numbers only, e.g. 1234567890).', placeholder: '1234567890' },
+            { key: 'accessToken', label: 'Marketing API Access Token', help: 'Meta Business Settings → System Users → Generate Token with ads_read permission.', secret: true },
+        ],
+    },
+    {
+        id: 'shopify', name: 'Shopify', description: 'Storefront orders, revenue, and repeat-buyer retention', category: 'gtm', icon: '🛍️', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Repeat Buyers (GTM)'],
+        credentialFields: [
+            { key: 'storeDomain', label: 'Store domain', help: 'Your Shopify domain (e.g. your-store.myshopify.com).', placeholder: 'your-store.myshopify.com' },
+            { key: 'accessToken', label: 'Admin API access token', help: 'Shopify Admin → Apps → Develop apps → Admin API access token (read_orders, read_customers).', secret: true, placeholder: 'shpat_...' },
+        ],
+    },
+    {
+        id: 'mailchimp', name: 'Mailchimp', description: 'Email list growth and campaign demand telemetry', category: 'gtm', icon: '✉️', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Audience Demand (GTM)'],
+        credentialFields: [
+            { key: 'apiKey', label: 'API key', help: 'Mailchimp → Profile → Extras → API keys (ends in your data center, e.g. -us21).', secret: true },
+        ],
+    },
+    { id: 'google-ads', name: 'Google Ads', description: 'Search campaign spend and conversion CAC', category: 'gtm', icon: '🎯', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an approved Google Ads Developer Token; coming soon.' },
 ]
 
 export const CATEGORIES: { id: IntegrationCategory; label: string }[] = [
+    { id: 'gtm', label: 'Go-to-Market, Ads & Commerce' },
     { id: 'analytics', label: 'Analytics & Product Intelligence' },
     { id: 'payments', label: 'Payments & Revenue' },
-    { id: 'finance', label: 'Accounting & Spend Management' },
     { id: 'crm', label: 'CRM & Sales' },
     { id: 'support', label: 'Support & Feedback' },
+    { id: 'finance', label: 'Accounting & Spend Management' },
     { id: 'sentiment', label: 'Customer Sentiment & Reviews' },
 ]
 
