@@ -23,9 +23,25 @@ export interface Perk {
     trialDays?: number
     /** Extra trial days, once, when the founder connects this integration during the trial */
     connectBonus?: { provider: string; days: number; label: string }
+    /** Complimentary active plan (no expiry / no billing gate), capped at maxSlots */
+    complimentaryPlan?: 'founder' | 'startup'
+    /** Maximum number of accounts that can claim this complimentary cohort */
+    maxSlots?: number
+    /** Subscription provider tag used to count claimed slots */
+    providerTag?: string
 }
 
+export const FOUNDING_COHORT_CODE = 'founding10'
+export const FOUNDING_COHORT_MAX_SLOTS = 10
+export const FOUNDING_COHORT_PROVIDER = 'founding_cohort'
+
 export const PERKS: Record<string, Perk> = {
+    founding10: {
+        partner: 'Founding Cohort',
+        complimentaryPlan: 'startup',
+        maxSlots: FOUNDING_COHORT_MAX_SLOTS,
+        providerTag: FOUNDING_COHORT_PROVIDER,
+    },
     posthog: { partner: 'PostHog' },
     mixpanel: { partner: 'Mixpanel' },
     paystack: { partner: 'Paystack' },

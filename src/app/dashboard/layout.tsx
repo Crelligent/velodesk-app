@@ -62,7 +62,9 @@ export default async function DashboardLayout({
     const tier = (subscription.plan || 'founder').split('_')[0]
     const tierName = tier.charAt(0).toUpperCase() + tier.slice(1)
     let planLabel = `${tierName} plan`
-    if (subscription.status === 'trialing' && subscription.trial_ends_at) {
+    if (subscription.provider === 'founding_cohort') {
+        planLabel = 'Founding Cohort · Free'
+    } else if (subscription.status === 'trialing' && subscription.trial_ends_at) {
         const days = daysUntil(subscription.trial_ends_at)
         planLabel = `${tierName} trial · ${days} day${days === 1 ? '' : 's'} left`
     }

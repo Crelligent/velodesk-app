@@ -73,11 +73,18 @@ function SignupForm() {
     // Partner perk (?perk=<code>, set by /api/perks/claim): longer trial, attributed to the partner.
     const perk = getPerk(searchParams.get('perk'))
     const schema: FormSchema = perk
-        ? {
-            ...signupSchema,
-            title: `Start your ${perk.trialDays}-day free trial`,
-            description: `${perk.partner} founder offer. No credit card required. Your company details come next.`,
-        }
+        ? perk.complimentaryPlan
+            ? {
+                ...signupSchema,
+                title: 'Claim your free Founding Cohort slot',
+                description: `Full Startup plan access — 100% free, no credit card required. Limited to ${perk.maxSlots ?? 10} founding startups.`,
+                submitLabel: 'Claim free slot',
+            }
+            : {
+                ...signupSchema,
+                title: `Start your ${perk.trialDays}-day free trial`,
+                description: `${perk.partner} founder offer. No credit card required. Your company details come next.`,
+            }
         : signupSchema
 
     useEffect(() => {

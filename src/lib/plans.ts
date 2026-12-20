@@ -3,7 +3,13 @@
  * Plan ids match src/app/pricing/page.tsx (founder_monthly, startup_monthly, ...).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { normalisePerk, perkTrialDays, PERKS } from '@/lib/perks'
+import {
+    FOUNDING_COHORT_MAX_SLOTS,
+    FOUNDING_COHORT_PROVIDER,
+    normalisePerk,
+    perkTrialDays,
+    PERKS,
+} from '@/lib/perks'
 
 export type PlanTier = 'free' | 'founder' | 'startup' | 'accelerator' | 'pro' | 'enterprise'
 
@@ -100,6 +106,28 @@ export async function getUserPlan(
     return { tier, status: sub?.status ?? null, limits: PLAN_LIMITS[tier] }
 }
 
+export async function getFoundingCohortSlots(admin: SupabaseClient): Promise<{
+    maxSlots: number
+    claimed: number
+    remaining: number
+}> {
+    const { count, error } = await admin
+        .from('subscriptions')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('provider', FOUNDING_COHORT_PROVIDER)
+
+    if (error) {
+        console.error('Failed to count founding cohort slots:', error.message)
+        return { maxSlots: FOUNDING_COHORT_MAX_SLOTS, claimed: 0, remaining: FOUNDING_COHORT_MAX_SLOTS }
+    }
+    const claimed = count ?? 0
+    return {
+        maxSlots: FOUNDING_COHORT_MAX_SLOTS,
+        claimed,
+        remaining: Math.max(0, FOUNDING_COHORT_MAX_SLOTS - claimed),
+    }
+}
+
 /**
  * Creates the server-side 14-day trial ONCE per user (no-op if any subscription
  * row already exists, so trials are never re-granted). Requires the service role.
@@ -140,17 +168,44 @@ export async function ensureTrial(
     const requested = planTierFromPlanId(typeof selectedPlan === 'string' ? selectedPlan : null)
     const plan = requested && TRIAL_PLANS.includes(requested) ? requested : 'founder'
 
-    const { error } = await admin.from('subscriptions').upsert(
-        {
-            user_id: userId,
-            plan,
-            status: 'trialing',
-            provider: null,
-            trial_ends_at: new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000).toISOString(),
-        },
-        { onConflict: 'user_id', ignoreDuplicates: true }
-    )
-    if (error) throw error
+    // Complimentary capped Founding Cohort (e.g. founding10 -> 10 free Startup plan slots)
+    const perkDef = perkCode ? PERKS[perkCode] : undefined
+    let grantedComplimentary = false
+    if (perkDef?.complimentaryPlan && perkDef.maxSlots && perkDef.providerTag) {
+        const { count } = await admin
+            .from('subscriptions')
+            .select('user_id', { count: 'exact', head: true })
+            .eq('provider', perkDef.providerTag)
+        if ((count ?? 0) < perkDef.maxSlots) {
+            const { error: compError } = await admin.from('subscriptions').upsert(
+                {
+                    user_id: userId,
+                    plan: perkDef.complimentaryPlan,
+                    status: 'active',
+                    provider: perkDef.providerTag,
+                    trial_ends_at: null,
+                    current_period_end: null,
+                },
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
+            if (compError) throw compError
+            grantedComplimentary = true
+        }
+    }
+
+    if (!grantedComplimentary) {
+        const { error } = await admin.from('subscriptions').upsert(
+            {
+                user_id: userId,
+                plan,
+                status: 'trialing',
+                provider: null,
+                trial_ends_at: new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000).toISOString(),
+            },
+            { onConflict: 'user_id', ignoreDuplicates: true }
+        )
+        if (error) throw error
+    }
 
     // Attribution: keep the perk code on the user (merged, never replacing other metadata).
     if (perkCode && user.user_metadata?.perk_code !== perkCode) {
