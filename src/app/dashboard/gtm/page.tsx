@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Target, Plus, Trash2, Sparkles, TrendingUp, AlertTriangle, CheckCircle2, FlaskConical } from 'lucide-react'
 import { predictCohortDecay } from '@/lib/predictive'
+import { createClient } from '@/lib/supabase/client'
+import { DEMO_EMAILS } from '@/lib/demo'
 
 interface GtmChannel {
     id: string
@@ -44,8 +46,9 @@ function fmtNaira(n: number) {
 }
 
 export default function GtmIntelligencePage() {
-    const [channels, setChannels] = useState<GtmChannel[]>(DEFAULT_CHANNELS)
-    const [experiments, setExperiments] = useState<GtmExperiment[]>(DEFAULT_EXPERIMENTS)
+    const [channels, setChannels] = useState<GtmChannel[]>([])
+    const [experiments, setExperiments] = useState<GtmExperiment[]>([])
+    const [isDemo, setIsDemo] = useState(false)
 
     const [chName, setChName] = useState('')
     const [chSpend, setChSpend] = useState('')
@@ -57,13 +60,39 @@ export default function GtmIntelligencePage() {
     const [expNote, setExpNote] = useState('')
 
     useEffect(() => {
-        try {
-            const c = localStorage.getItem(STORAGE_CH)
-            if (c) setChannels(JSON.parse(c))
-            const e = localStorage.getItem(STORAGE_EX)
-            if (e) setExperiments(JSON.parse(e))
-        } catch {
-            // ignore
+        let active = true
+        async function hydrate() {
+            let demoUser = false
+            try {
+                const supabase = createClient()
+                const { data } = await supabase.auth.getUser()
+                demoUser = DEMO_EMAILS.has((data.user?.email || '').toLowerCase())
+                if (active) setIsDemo(demoUser)
+            } catch {
+                // ignore auth lookup errors
+            }
+
+            try {
+                const c = localStorage.getItem(STORAGE_CH)
+                if (c) {
+                    if (active) setChannels(JSON.parse(c))
+                } else if (demoUser && active) {
+                    setChannels(DEFAULT_CHANNELS)
+                }
+
+                const e = localStorage.getItem(STORAGE_EX)
+                if (e) {
+                    if (active) setExperiments(JSON.parse(e))
+                } else if (demoUser && active) {
+                    setExperiments(DEFAULT_EXPERIMENTS)
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+        hydrate()
+        return () => {
+            active = false
         }
     }, [])
 
