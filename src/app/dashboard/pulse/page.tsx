@@ -1,99 +1,196 @@
 ﻿import React from 'react'
-import { Activity, MapPin } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { DEMO_EMAILS } from '@/lib/demo'
+import { DEMO_GTM, DEMO_SIGNALS } from '@/lib/demo-overview'
+import { INTEGRATIONS } from '@/lib/integrations'
+import {
+    PulseStreamClient,
+    type ConnectedSourceStatus,
+    type PulseEventItem,
+    type SignalHealthItem,
+} from '@/components/dashboard/PulseStreamClient'
 
-const LIVE_SIGNALS = [
-    { label: 'Payment Successful', when: 'Just now', detail: 'Stripe: $299 MRR (Pro Plan)', place: 'London, UK', accent: true },
-    { label: 'Core Action', when: '12s ago', detail: 'Mixpanel: Dashboard_Created', place: 'Austin, TX', accent: true },
-    { label: 'Feedback', when: '45s ago', detail: 'Zendesk: Ticket Resolved (CSAT 5/5)', place: 'Berlin, DE', accent: false },
+type BreakdownValue = number | { score: number | null; source?: string | null } | null
+
+function extractScore(val: BreakdownValue): number | null {
+    if (typeof val === 'number') return val
+    if (val && typeof val === 'object' && typeof val.score === 'number') return val.score
+    return null
+}
+
+const SIGNAL_ORDER: { key: string; label: string }[] = [
+    { key: 'retention', label: 'Retention' },
+    { key: 'revenueGrowth', label: 'Revenue Growth' },
+    { key: 'nps', label: 'NPS & Sentiment' },
+    { key: 'engagement', label: 'Engagement' },
+    { key: 'timeToValue', label: 'Time to Value' },
+    { key: 'expansion', label: 'Expansion' },
+    { key: 'referral', label: 'Referral' },
 ]
 
-export default function PulsePage() {
+export default async function PulsePage() {
+    const supabase = await createClient()
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    const isDemo = DEMO_EMAILS.has((user?.email || '').toLowerCase())
+
+    const events: PulseEventItem[] = []
+    let sources: ConnectedSourceStatus[] = []
+    let latestPmfScore: number | null = null
+    let pmfDelta: number | null = null
+    let latestGtmScore: number | null = null
+    let signalHealth: SignalHealthItem[] = SIGNAL_ORDER.map((s) => ({
+        key: s.key,
+        label: s.label,
+        score: null,
+    }))
+
+    if (user) {
+        const [{ data: scoreRows }, { data: tokenRows }, { data: gtmRows }] = await Promise.all([
+            supabase
+                .from('pmf_scores')
+                .select('id, score, breakdown, insights, calculated_at')
+                .eq('user_id', user.id)
+                .order('calculated_at', { ascending: false })
+                .limit(6),
+            createAdminClient()
+                .from('integration_tokens')
+                .select('provider, last_sync_at, updated_at')
+                .eq('user_id', user.id)
+                .eq('status', 'connected')
+                .neq('provider', 'hubspot_investor'),
+            supabase
+                .from('gtm_scores')
+                .select('id, score, calculated_at')
+                .eq('user_id', user.id)
+                .order('calculated_at', { ascending: false })
+                .limit(4),
+        ])
+
+        const rows = scoreRows ?? []
+        if (rows.length > 0 && typeof rows[0].score === 'number') {
+            latestPmfScore = Math.round(rows[0].score)
+            if (rows.length > 1 && typeof rows[1].score === 'number') {
+                pmfDelta = Math.round(rows[0].score) - Math.round(rows[1].score)
+            }
+            const bd = (rows[0].breakdown ?? {}) as Record<string, BreakdownValue>
+            signalHealth = SIGNAL_ORDER.map((s) => ({
+                key: s.key,
+                label: s.label,
+                score: extractScore(bd[s.key] ?? null),
+            }))
+        }
+
+        // Convert real PMF recalculations into telemetry events
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i]
+            if (typeof r.score !== 'number') continue
+            const prev = rows[i + 1]
+            const delta = prev && typeof prev.score === 'number' ? Math.round(r.score - prev.score) : null
+            const rounded = Math.round(r.score)
+            events.push({
+                id: `pmf-${r.id ?? i}`,
+                category: 'pmf',
+                title:
+                    delta === null
+                        ? `PMF Score calculated (${rounded}/100)`
+                        : delta >= 0
+                        ? `PMF Score rose to ${rounded}/100`
+                        : `PMF Score shifted to ${rounded}/100`,
+                detail:
+                    Array.isArray(r.insights) && typeof r.insights[0] === 'string'
+                        ? r.insights[0]
+                        : 'Composite score refreshed from your active product and revenue signals.',
+                source: 'Velodesk PMF Engine',
+                timestamp: r.calculated_at as string,
+                tone: delta !== null && delta < 0 ? 'attention' : rounded >= 70 ? 'positive' : 'neutral',
+                metric: delta !== null ? `${delta >= 0 ? '+' : ''}${delta} pts` : `${rounded}/100`,
+            })
+        }
+
+        // Convert connected integrations into live sync heartbeat events
+        sources = (tokenRows ?? []).map((t) => {
+            const meta = INTEGRATIONS.find((i) => i.id === t.provider)
+            return {
+                provider: t.provider as string,
+                label: meta?.name ?? (t.provider as string),
+                lastSyncAt: (t.last_sync_at ?? t.updated_at ?? null) as string | null,
+                category: meta?.category ?? 'Integration',
+            }
+        })
+
+        for (const src of sources) {
+            if (src.lastSyncAt) {
+                events.push({
+                    id: `sync-${src.provider}`,
+                    category: 'integration',
+                    title: `${src.label} synced successfully`,
+                    detail: `Fresh ${src.category.toLowerCase()} telemetry ingested into your workspace pipeline.`,
+                    source: src.label,
+                    timestamp: src.lastSyncAt,
+                    tone: 'positive',
+                    metric: 'Connected',
+                })
+            }
+        }
+
+        // Convert real GTM score runs into telemetry events
+        const gtmList = gtmRows ?? []
+        if (gtmList.length > 0 && typeof gtmList[0].score === 'number') {
+            latestGtmScore = Math.round(Number(gtmList[0].score))
+        }
+        for (let i = 0; i < gtmList.length; i++) {
+            const g = gtmList[i]
+            const scoreVal = Math.round(Number(g.score))
+            events.push({
+                id: `gtm-${g.id ?? i}`,
+                category: 'gtm',
+                title: `GTM Readiness scored ${scoreVal}/100`,
+                detail: 'Channel payback, acquisition velocity, and retention cohort telemetry updated.',
+                source: 'Velodesk GTM Hub',
+                timestamp: g.calculated_at as string,
+                tone: scoreVal >= 70 ? 'positive' : 'neutral',
+                metric: `${scoreVal}/100`,
+            })
+        }
+    }
+
+    // Add clearly-labeled demo telemetry only for demo workspaces
+    if (isDemo) {
+        if (latestGtmScore === null) latestGtmScore = DEMO_GTM.score
+        const now = Date.now()
+        DEMO_SIGNALS.forEach((sig, idx) => {
+            events.push({
+                id: `demo-sig-${idx}`,
+                category: idx % 2 === 0 ? 'pmf' : 'gtm',
+                title: sig.title,
+                detail: sig.detail,
+                source: 'Demo Telemetry',
+                timestamp: new Date(now - (idx + 1) * 18 * 60_000).toISOString(),
+                tone: sig.tone === 'positive' ? 'positive' : 'attention',
+            })
+        })
+    }
+
+    // Sort newest first
+    events.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+
+    const lastActivityIso = events[0]?.timestamp ?? sources[0]?.lastSyncAt ?? null
+
     return (
-        <div className="min-h-[calc(100vh-80px)] -mt-8 -mx-8 relative overflow-y-auto overflow-x-hidden bg-[#050505] flex flex-col justify-between p-8">
-            {/* Overlay Header */}
-            <div className="relative z-20">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6B35]/10 text-[#FF6B35] text-xs font-medium tracking-widest uppercase mb-4">
-                    <Activity size={14} className="animate-pulse" /> Live Event Stream
-                </div>
-                <h1 className="text-4xl font-outfit font-extralight tracking-tight text-white mb-2">
-                    The Pulse
-                </h1>
-                <p className="text-gray-400 text-sm max-w-sm">
-                    Real-time product-market fit signals streaming directly from your integration stack.
-                </p>
-            </div>
-
-            {/* Simulated Live Feed */}
-            <div className="relative z-20 w-80 mt-8">
-                <div className="text-xs uppercase tracking-widest text-gray-500 mb-4">Live Signals</div>
-                <ul className="flex flex-col gap-3">
-                    {LIVE_SIGNALS.map((signal, i) => (
-                        <li
-                            key={signal.label}
-                            className="p-4 bg-white/[0.05] border border-white/10 rounded-lg backdrop-blur-md animate-in slide-in-from-left duration-500"
-                            style={{ animationDelay: `${i * 150}ms` }}
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <span className={`text-xs font-mono ${signal.accent ? 'text-[#FF6B35]' : 'text-white/70'}`}>{signal.label}</span>
-                                <span className="text-[10px] text-gray-500">{signal.when}</span>
-                            </div>
-                            <div className="text-sm text-white">{signal.detail}</div>
-                            <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-400">
-                                <MapPin size={10} aria-hidden="true" /> {signal.place}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            {/* Metrics Overlay Right */}
-            <div className="absolute top-8 right-8 z-10 w-64 space-y-4">
-                <div className="p-5 bg-white/[0.02] border border-white/5 rounded-xl backdrop-blur-sm">
-                    <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Velocity (Last 1hr)</div>
-                    <div className="text-3xl text-white font-light">142<span className="text-sm text-gray-500 ml-1">signals</span></div>
-                </div>
-                <div className="p-5 bg-white/[0.02] border border-white/5 rounded-xl backdrop-blur-sm">
-                    <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Signal Quality</div>
-                    <div className="text-3xl text-[#FF6B35] font-light">High</div>
-                </div>
-            </div>
-
-            {/* High-end Data Grid Map Visual */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-40 pointer-events-none">
-                {/* SVG Dotted Map Simulation */}
-                <svg className="absolute w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                            <circle cx="2" cy="2" r="1.5" fill="#ffffff" opacity="0.4" />
-                        </pattern>
-                        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stopColor="#FF6B35" stopOpacity="0.2" />
-                            <stop offset="100%" stopColor="#050505" stopOpacity="0" />
-                        </radialGradient>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#dot-grid)" />
-                    
-                    {/* Active Nodes */}
-                    <circle cx="30%" cy="40%" r="4" fill="#FF6B35" className="animate-pulse" style={{ animationDuration: '2s' }} />
-                    <circle cx="30%" cy="40%" r="24" fill="none" stroke="#FF6B35" strokeWidth="1" className="animate-ping opacity-20" style={{ animationDuration: '2s' }} />
-                    
-                    <circle cx="65%" cy="35%" r="3" fill="#FF6B35" className="animate-pulse" style={{ animationDuration: '3s', animationDelay: '1s' }} />
-                    <circle cx="65%" cy="35%" r="16" fill="none" stroke="#FF6B35" strokeWidth="1" className="animate-ping opacity-20" style={{ animationDuration: '3s', animationDelay: '1s' }} />
-                    
-                    <circle cx="50%" cy="60%" r="5" fill="#FF6B35" className="animate-pulse" style={{ animationDuration: '1.5s', animationDelay: '0.5s' }} />
-                    <circle cx="50%" cy="60%" r="40" fill="none" stroke="#FF6B35" strokeWidth="1" className="animate-ping opacity-20" style={{ animationDuration: '1.5s', animationDelay: '0.5s' }} />
-
-                    {/* Connecting Arcs */}
-                    <path d="M 30% 40% Q 40% 20% 65% 35%" fill="none" stroke="#FF6B35" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" className="animate-[dash_20s_linear_infinite]" />
-                    <path d="M 65% 35% Q 70% 50% 50% 60%" fill="none" stroke="#FF6B35" strokeWidth="1" strokeDasharray="4 4" opacity="0.3" className="animate-[dash_20s_linear_infinite]" />
-                </svg>
-                
-                {/* Center Glow */}
-                <div className="absolute w-[800px] h-[800px] bg-[url(#glow)] rounded-full mix-blend-screen pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(255,107,53,0.15) 0%, rgba(5,5,5,0) 70%)' }} />
-            </div>
-
-            {/* Dark gradient fade for the edges */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#050505_90%)] pointer-events-none" />
-        </div>
+        <PulseStreamClient
+            isDemo={isDemo}
+            events={events}
+            sources={sources}
+            totalAvailableSources={INTEGRATIONS.length}
+            latestPmfScore={latestPmfScore}
+            pmfDelta={pmfDelta}
+            latestGtmScore={latestGtmScore}
+            signalHealth={signalHealth}
+            lastActivityIso={lastActivityIso}
+        />
     )
 }
