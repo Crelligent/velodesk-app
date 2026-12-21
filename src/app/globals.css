@@ -119,99 +119,122 @@
 }
 
 /* ============================================================
-   Velodesk Unified Dashboard Light Mode ([data-vd-theme="light"])
-   Ensures all dashboard pages blend seamlessly with the all-white
-   dynamic sidebar (and switch cleanly back to dark on Moon toggle).
+   Velodesk Porcelain Daylight Theme ([data-vd-theme="light"])
+   Institutional all-white workspace (Stripe / Mercury / Ramp)
+   with crisp ink contrast, visible progress tracks, and preserved
+   white text on Indigo/Emerald/Rose CTAs.
    ============================================================ */
 [data-vd-theme="light"] {
-  --color-bg: #F6F7F9;
+  --color-bg: #F7F8FA;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F1F3F5;
-  --color-border: rgba(15, 23, 42, 0.08);
-  --color-border-strong: rgba(15, 23, 42, 0.14);
-  --color-text: #0B0B0C;
-  --color-text-muted: #52525B;
-  --color-text-dim: #71717A;
+  --color-surface-2: #F1F4F8;
+  --color-border: #E6E8EE;
+  --color-border-strong: #CBD5E1;
+  --color-text: #0F172A;
+  --color-text-muted: #475569;
+  --color-text-dim: #64748B;
   color-scheme: light;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main {
-  color: #0B0B0C;
+  color: #0F172A;
 }
 
-/* Harmonize dark-authored card surfaces inside dashboard pages */
-[data-vd-theme="light"] .vd-dashboard-main [class*="bg-[#0"],
-[data-vd-theme="light"] .vd-dashboard-main [class*="bg-[#1"],
-[data-vd-theme="light"] .vd-dashboard-main [class*="bg-white/["],
-[data-vd-theme="light"] .vd-dashboard-main .bg-black\/40,
-[data-vd-theme="light"] .vd-dashboard-main .bg-black\/30,
-[data-vd-theme="light"] .vd-dashboard-main .bg-black\/20 {
+/* Harmonize dark-authored card surfaces inside dashboard pages (except intentional dark previews) */
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-[#0"]:not(.vd-preserve-dark),
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-[#1"]:not(.vd-preserve-dark),
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-white/["]:not(.vd-preserve-dark),
+[data-vd-theme="light"] .vd-dashboard-main .bg-black\/40:not(.vd-preserve-dark),
+[data-vd-theme="light"] .vd-dashboard-main .bg-black\/30:not(.vd-preserve-dark),
+[data-vd-theme="light"] .vd-dashboard-main .bg-black\/20:not(.vd-preserve-dark) {
   background-color: #FFFFFF !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Keep progress bar tracks & subtle pill fills visible on white cards */
+[data-vd-theme="light"] .vd-dashboard-main .bg-white\/5,
+[data-vd-theme="light"] .vd-dashboard-main .bg-white\/10 {
+  background-color: #E8ECF2 !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main [class*="border-white/"] {
-  border-color: rgba(15, 23, 42, 0.09) !important;
+  border-color: #E6E8EE !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(15, 23, 42, 0.07) !important;
+  border-color: #EDF0F5 !important;
 }
 
-/* Harmonize text contrast in light mode */
+/* Harmonize text contrast in Porcelain Daylight mode */
 [data-vd-theme="light"] .vd-dashboard-main .text-white,
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/90,
+[data-vd-theme="light"] .vd-dashboard-main .text-white\/85,
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/80 {
-  color: #0B0B0C !important;
+  color: #0F172A !important;
 }
 
+[data-vd-theme="light"] .vd-dashboard-main .text-white\/75,
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/70,
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/60,
+[data-vd-theme="light"] .vd-dashboard-main .text-gray-300,
 [data-vd-theme="light"] .vd-dashboard-main .text-zinc-300,
 [data-vd-theme="light"] .vd-dashboard-main .text-slate-300 {
-  color: #3F3F46 !important;
+  color: #475569 !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/50,
 [data-vd-theme="light"] .vd-dashboard-main .text-white\/40,
+[data-vd-theme="light"] .vd-dashboard-main .text-gray-400,
 [data-vd-theme="light"] .vd-dashboard-main .text-zinc-400,
 [data-vd-theme="light"] .vd-dashboard-main .text-slate-400 {
-  color: #52525B !important;
+  color: #64748B !important;
 }
 
-/* Keep solid dark primary buttons & inputs crisp in light mode */
+/* Preserve crisp pure white text on colored primary buttons, tabs, badges & dark preview cards */
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-indigo-6"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-indigo-5"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-emerald-6"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-rose-6"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-sky-6"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main [class*="bg-violet-6"].text-white,
+[data-vd-theme="light"] .vd-dashboard-main .vd-preserve-dark .text-white,
+[data-vd-theme="light"] .vd-dashboard-main .vd-preserve-dark.text-white {
+  color: #FFFFFF !important;
+}
+
+/* Keep solid dark primary buttons & links crisp in light mode */
 [data-vd-theme="light"] .vd-dashboard-main button.bg-white,
 [data-vd-theme="light"] .vd-dashboard-main a.bg-white {
-  background-color: #0B0B0C !important;
+  background-color: #4F46E5 !important;
   color: #FFFFFF !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main button.bg-white:hover,
 [data-vd-theme="light"] .vd-dashboard-main a.bg-white:hover {
-  background-color: #27272A !important;
+  background-color: #4338CA !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main input,
 [data-vd-theme="light"] .vd-dashboard-main select,
 [data-vd-theme="light"] .vd-dashboard-main textarea {
   background-color: #F8FAFC !important;
-  color: #0B0B0C !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main .text-emerald-300,
 [data-vd-theme="light"] .vd-dashboard-main .text-emerald-400 {
-  color: #047857 !important;
+  color: #059669 !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main .text-amber-300,
 [data-vd-theme="light"] .vd-dashboard-main .text-amber-400 {
-  color: #B45309 !important;
+  color: #D97706 !important;
 }
 
 [data-vd-theme="light"] .vd-dashboard-main .text-sky-300,
 [data-vd-theme="light"] .vd-dashboard-main .text-sky-400 {
-  color: #0369A1 !important;
+  color: #0284C7 !important;
 }
 
 .premium-card:hover {

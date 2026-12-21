@@ -128,7 +128,7 @@ export function TractionCardModal({
             aria-modal="true"
             aria-label="Shareable Velodesk Traction Card"
         >
-            <div className="w-full max-w-xl rounded-2xl bg-[#0F1424] border border-white/15 p-6 shadow-2xl space-y-5 text-white">
+            <div className="vd-preserve-dark w-full max-w-xl rounded-2xl bg-[#0F1424] border border-white/15 p-6 shadow-2xl space-y-5 text-white">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-400">
                         <Share2 size={14} />
