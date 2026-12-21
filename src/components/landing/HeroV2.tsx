@@ -175,9 +175,10 @@ export default function HeroV2() {
         </h1>
 
         <p className="animate-fade-up delay-200 text-lg md:text-xl font-light text-white/70 max-w-2xl mb-10 leading-relaxed">
-          Velodesk reads your payment, product, and acquisition data to score both sides of startup traction:
-          your <strong className="text-[#F5F4F0] font-medium">PMF Score</strong> and your{' '}
-          <strong className="text-[#F5F4F0] font-medium">Go-to-Market (GTM) Engine</strong>.
+          Stop burning ad spend on leaky channels, catch churn weeks early, and know your #1 growth move every Monday.
+          Velodesk turns your live payment, product, and acquisition data into a{' '}
+          <strong className="text-[#F5F4F0] font-medium">PMF Score</strong>,{' '}
+          <strong className="text-[#F5F4F0] font-medium">Go-to-Market Engine</strong>, and investor-ready proof — whether you&apos;re bootstrapped or fundraising.
         </p>
 
         <div className="animate-fade-up delay-300 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-16 md:mb-20">

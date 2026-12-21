@@ -27,27 +27,27 @@ export default function GtmFeature() {
               <span className="font-instrument italic font-normal text-[#5B4BDB]">GTM proves it scales.</span>
             </h2>
             <p className="text-base md:text-lg text-zinc-600 font-light leading-relaxed">
-              Most founders burn budget scaling channels that bring high-churn users — or miss their best acquisition
-              engine because it isn&apos;t linked to retention. Velodesk connects every Go-to-Market channel directly to
-              Day-60 retention and revenue.
+              Built for everyday operating continuity — not just fundraising seasons. Whether you&apos;re a bootstrapped
+              business or a VC-backed startup, Velodesk links every acquisition channel directly to Day-60 retention,
+              spots cash leaks early, and delivers your #1 weekly growth move every Monday morning.
             </p>
 
             <div className="space-y-4 pt-2">
               {[
                 {
                   icon: Target,
-                  title: 'Channel-to-Retention Matrix',
-                  body: 'See which acquisition channels actually produce sticky, high-LTV customers — not just cheap clicks.',
+                  title: 'Stop Ad Waste (Channel-to-Retention Matrix)',
+                  body: 'See which channels bring repeat buyers vs. one-time churners — pause leaky spend and recover cash immediately.',
                 },
                 {
                   icon: Users,
-                  title: 'ICP Discovery & Segment Clarity',
-                  body: 'Isolate your top 20% highest-retaining customer profile so every campaign targets buyers who stay.',
+                  title: 'Catch Churn Early & Simulate Before Spending',
+                  body: 'Model 90-day PMF trajectories, customer half-life, and what-if scenarios before doubling ad budgets or hiring.',
                 },
                 {
                   icon: Sparkles,
-                  title: 'Weekly AI GTM Playbook',
-                  body: 'Get 3 ranked weekly growth actions tied directly to your PMF Score, CAC, and experiment tracker.',
+                  title: 'Monday 8 AM CEO Brief & 3-Mission Climb',
+                  body: 'Align founders and teams around 3 ranked weekly moves tied to your highest-ROI lever — with verified investor proof always one click away.',
                 },
               ].map((item) => {
                 const Icon = item.icon
