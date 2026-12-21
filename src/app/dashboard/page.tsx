@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Link from 'next/link'
-import { Plug, RefreshCw, TrendingUp, TrendingDown, Lightbulb, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react'
+import { Plug, RefreshCw, TrendingUp, TrendingDown, Lightbulb, CheckCircle2, AlertTriangle, ArrowRight, DollarSign, Repeat, Heart, Activity, Target, Zap } from 'lucide-react'
 import { DEMO_EMAILS } from '@/lib/demo'
 import { INTEGRATIONS } from '@/lib/integrations'
 import { DEMO_KPIS, DEMO_RETENTION, DEMO_SIGNALS, DEMO_ACTIONS, DEMO_GTM } from '@/lib/demo-overview'
@@ -28,6 +28,11 @@ interface ScoreRow {
         inputsUsed?: string[]
         selfReported?: string[]
         basis?: 'measured' | 'mixed' | 'self_reported'
+        revenue?: {
+            mrr?: number
+            currency?: string
+            bySource?: Array<{ source: string; currency: string; mrr: number }>
+        } | null
     } | null
 }
 
@@ -291,29 +296,155 @@ export default async function DashboardPage() {
                 isDemo={isDemo}
             />
 
-            {isDemo && (
+            {isDemo ? (
                 <section aria-labelledby="kpi-heading" className="mb-4">
-                    <div className="flex items-center gap-3 mb-3">
-                        <h2 id="kpi-heading" className="text-[10px] uppercase tracking-widest text-[#8A8A8A]">Business metrics</h2>
-                        <span className="text-[10px] text-[#8A8A8A] px-2 py-0.5 border border-white/10 rounded">Sample data</span>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2.5">
+                            <h2 id="kpi-heading" className="text-[11px] font-semibold uppercase tracking-widest text-[#8A8A8A]">
+                                Executive Metrics
+                            </h2>
+                            <span className="text-[10px] text-[#8A8A8A] px-2 py-0.5 border border-white/10 rounded-full">
+                                Sample data
+                            </span>
+                        </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {DEMO_KPIS.map(k => (
-                            <div key={k.label} className={`${card} p-4`}>
-                                <div className="text-[11px] text-[#8A8A8A]">{k.label}</div>
-                                <div className="flex items-end justify-between gap-3 mt-1">
-                                    <div className="text-2xl font-light text-white tabular-nums">{k.value}</div>
-                                    <div className={`flex items-center gap-1 text-[11px] ${k.good ? 'text-emerald-400' : 'text-amber-300'}`}>
-                                        {k.trend === 'up' ? <TrendingUp size={12} aria-hidden="true" /> : <TrendingDown size={12} aria-hidden="true" />}
+                            <div key={k.label} className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 flex flex-col justify-between gap-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-medium text-[#8A8A8A]">{k.label}</span>
+                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${k.good ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-300'}`}>
+                                        {k.trend === 'up' ? <TrendingUp size={11} aria-hidden="true" /> : <TrendingDown size={11} aria-hidden="true" />}
                                         {k.delta}
-                                    </div>
+                                    </span>
                                 </div>
-                                <div className="mt-2"><Sparkline values={k.spark} good={k.good} /></div>
-                                <div className="text-[10px] text-[#606060] mt-1">{k.hint}</div>
+                                <div className="text-3xl font-semibold tracking-tight text-white tabular-nums mt-0.5">
+                                    {k.value}
+                                </div>
+                                <div className="mt-1"><Sparkline values={k.spark} good={k.good} /></div>
+                                <div className="text-[11px] text-[#8A8A8A]">{k.hint}</div>
                             </div>
                         ))}
                     </div>
                 </section>
+            ) : (
+                (() => {
+                    const bMap = Object.fromEntries(breakdownEntries) as Record<string, number | null>
+                    const rev = latestScore.inputs?.revenue
+                    const hasMrr = typeof rev?.mrr === 'number' && rev.mrr > 0
+                    const currSym = rev?.currency === 'NGN' ? '₦' : rev?.currency === 'EUR' ? '€' : rev?.currency === 'GBP' ? '£' : '$'
+                    const mrrDisplay = hasMrr
+                        ? `${currSym}${Math.round(rev!.mrr!).toLocaleString('en-US')}`
+                        : null
+                    const mrrSources = rev?.bySource?.map(s => s.source).join(' + ')
+
+                    const tierBadge = (v: number | null) => {
+                        if (v === null) return { label: 'No data', cls: 'bg-white/5 text-[#8A8A8A]' }
+                        if (v >= 75) return { label: 'Strong', cls: 'bg-emerald-500/10 text-emerald-400' }
+                        if (v >= 55) return { label: 'Healthy', cls: 'bg-indigo-500/10 text-indigo-500' }
+                        return { label: 'Watch', cls: 'bg-amber-500/10 text-amber-300' }
+                    }
+
+                    const liveCards = [
+                        {
+                            label: 'Live MRR',
+                            value: mrrDisplay ?? '—',
+                            badge: hasMrr
+                                ? { label: rev?.currency || 'LIVE', cls: 'bg-emerald-500/10 text-emerald-400' }
+                                : { label: 'Connect billing', cls: 'bg-indigo-500/10 text-indigo-500' },
+                            hint: hasMrr ? (mrrSources || 'Verified billing') : 'Link Paystack, Stripe, or Shopify',
+                            href: hasMrr ? undefined : '/dashboard/integrations',
+                            Icon: DollarSign,
+                            iconCls: 'text-emerald-500 bg-emerald-500/10',
+                        },
+                        {
+                            label: 'Cohort Retention',
+                            value: bMap.retention !== null && bMap.retention !== undefined ? `${Math.round(bMap.retention)}%` : '—',
+                            badge: tierBadge(bMap.retention ?? null),
+                            hint: selfReported ? 'Baseline repeat rate' : 'Measured 60-day retention',
+                            Icon: Repeat,
+                            iconCls: 'text-indigo-500 bg-indigo-500/10',
+                        },
+                        {
+                            label: 'Revenue Momentum',
+                            value: bMap.revenueGrowth !== null && bMap.revenueGrowth !== undefined ? `${Math.round(bMap.revenueGrowth)}/100` : '—',
+                            badge: tierBadge(bMap.revenueGrowth ?? null),
+                            hint: change !== null && change !== 0 ? `${change > 0 ? '+' : ''}${change} pts since last run` : 'Monthly growth signal',
+                            Icon: Zap,
+                            iconCls: 'text-sky-500 bg-sky-500/10',
+                        },
+                        {
+                            label: 'Customer Love (NPS)',
+                            value: bMap.nps !== null && bMap.nps !== undefined ? `${Math.round(bMap.nps)}/100` : '—',
+                            badge: tierBadge(bMap.nps ?? null),
+                            hint: 'Satisfaction & promoter sentiment',
+                            Icon: Heart,
+                            iconCls: 'text-rose-500 bg-rose-500/10',
+                        },
+                        {
+                            label: 'Active Engagement',
+                            value: bMap.engagement !== null && bMap.engagement !== undefined ? `${Math.round(bMap.engagement)}/100` : '—',
+                            badge: tierBadge(bMap.engagement ?? null),
+                            hint: 'Product usage & repeat cadence',
+                            Icon: Activity,
+                            iconCls: 'text-violet-500 bg-violet-500/10',
+                        },
+                        {
+                            label: 'GTM Readiness',
+                            value: gtm ? `${Math.round(gtm.score)}/100` : '—',
+                            badge: gtm
+                                ? tierBadge(gtm.score)
+                                : { label: 'Open Hub', cls: 'bg-indigo-500/10 text-indigo-500' },
+                            hint: gtm ? 'Acquisition & channel payback' : 'Track CAC & channels in GTM Hub',
+                            href: '/dashboard/gtm',
+                            Icon: Target,
+                            iconCls: 'text-amber-500 bg-amber-500/10',
+                        },
+                    ]
+
+                    return (
+                        <section aria-labelledby="live-kpi-heading" className="mb-4">
+                            <div className="flex items-center justify-between gap-3 mb-3">
+                                <div className="flex items-center gap-2.5">
+                                    <h2 id="live-kpi-heading" className="text-[11px] font-semibold uppercase tracking-widest text-[#8A8A8A]">
+                                        Executive Metrics
+                                    </h2>
+                                    <span className="text-[10px] text-[#8A8A8A] px-2 py-0.5 border border-white/10 rounded-full">
+                                        {selfReported ? 'Baseline snapshot' : `${sources.length} live source${sources.length === 1 ? '' : 's'}`}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {liveCards.map(({ label, value, badge, hint, href, Icon, iconCls }) => (
+                                    <div key={label} className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 flex flex-col justify-between gap-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${iconCls}`}>
+                                                    <Icon size={14} aria-hidden="true" />
+                                                </span>
+                                                <span className="text-xs font-medium text-[#8A8A8A]">{label}</span>
+                                            </div>
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge.cls}`}>
+                                                {badge.label}
+                                            </span>
+                                        </div>
+                                        <div className="text-3xl font-semibold tracking-tight text-white tabular-nums">
+                                            {value}
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#8A8A8A]">
+                                            <span className="truncate">{hint}</span>
+                                            {href && (
+                                                <Link href={href} className="text-indigo-500 font-medium hover:underline shrink-0 inline-flex items-center gap-0.5">
+                                                    Open <ArrowRight size={11} />
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )
+                })()
             )}
 
             <PmfHeatmapAndForecast
