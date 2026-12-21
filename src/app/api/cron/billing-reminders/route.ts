@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendUpcomingChargeReminders } from '@/lib/invoices/reminders'
 import { sendLifecycleEmails } from '@/lib/lifecycle/send'
+import { sendWeeklyCeoBriefs } from '@/lib/weekly-brief'
 
 export const maxDuration = 120
 
@@ -33,7 +34,14 @@ export async function GET(request: Request) {
             console.error('Lifecycle emails failed:', error instanceof Error ? error.message : error)
             lifecycle = { error: 'lifecycle run failed' }
         }
-        return NextResponse.json({ ...result, lifecycle })
+        let weeklyBrief: unknown
+        try {
+            weeklyBrief = await sendWeeklyCeoBriefs(admin)
+        } catch (error) {
+            console.error('Weekly CEO brief failed:', error instanceof Error ? error.message : error)
+            weeklyBrief = { error: 'weekly brief run failed' }
+        }
+        return NextResponse.json({ ...result, lifecycle, weeklyBrief })
     } catch (error) {
         console.error('Billing reminders failed:', error instanceof Error ? error.message : error)
         return NextResponse.json({ error: 'Reminder run failed' }, { status: 500 })

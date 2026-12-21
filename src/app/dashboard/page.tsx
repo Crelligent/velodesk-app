@@ -7,6 +7,8 @@ import { INTEGRATIONS } from '@/lib/integrations'
 import { DEMO_KPIS, DEMO_RETENTION, DEMO_SIGNALS, DEMO_ACTIONS, DEMO_GTM } from '@/lib/demo-overview'
 import { GtmPanel, type GtmPanelData } from '@/components/dashboard/GtmPanel'
 import { PmfHeatmapAndForecast } from '@/components/dashboard/PmfHeatmapAndForecast'
+import { InstantBaselineWizard } from '@/components/dashboard/InstantBaselineWizard'
+import { AddictionLoopsPanel } from '@/components/dashboard/AddictionLoopsPanel'
 
 // This page used to render hard-coded figures (PMF Score 84, MRR ₦142.5M/$142,500, NRR, CAC,
 // users, economics, TAM, competitors and a mock signal feed) to every user. Those were removed:
@@ -179,28 +181,30 @@ export default async function DashboardPage() {
     if (!latestScore) {
         const hasSources = connectedCount > 0
         return (
-            <div className="max-w-5xl mx-auto pb-24 bg-[#04060D] min-h-screen">
-                <div className="p-8 md:p-12 bg-gradient-to-br from-white/[0.03] to-transparent border border-white/5 rounded-xl text-center flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-6">
+            <div className="max-w-5xl mx-auto pb-24 min-h-screen space-y-6">
+                <div className="p-8 md:p-10 bg-gradient-to-br from-white/[0.03] to-transparent border border-white/10 rounded-2xl text-center flex flex-col items-center">
+                    <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-5">
                         {hasSources
                             ? <RefreshCw size={20} className="text-[#38BDF8]" aria-hidden="true" />
                             : <Plug size={20} className="text-[#7B61FF]" aria-hidden="true" />}
                     </div>
-                    <h1 className="text-2xl font-light text-white mb-3">
-                        {hasSources ? 'Your PMF Score is on its way' : 'Connect a data source to get your PMF Score'}
+                    <h1 className="text-2xl font-semibold text-white mb-2">
+                        {hasSources ? 'Your PMF Score is on its way' : 'Connect a data source — or get a 60-second diagnosis below'}
                     </h1>
-                    <p className="text-sm text-[#8A8A8A] max-w-md leading-relaxed mb-8">
+                    <p className="text-sm text-[#8A8A8A] max-w-lg leading-relaxed mb-6">
                         {hasSources
                             ? `You have ${connectedCount} data source${connectedCount > 1 ? 's' : ''} connected. Your score appears here once your data has synced and been scored.`
-                            : 'Your score is calculated from your real payment and product data. Connect Paystack or Stripe to get started.'}
+                            : 'Connect Paystack, Stripe, Shopify, WhatsApp Business, or Meta Ads for live verified telemetry — or use the 60-second baseline wizard below to unlock your score and Money Leak Radar immediately.'}
                     </p>
                     <Link
                         href="/dashboard/integrations"
-                        className="inline-flex items-center justify-center px-6 py-3 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#04060D]"
+                        className="inline-flex items-center justify-center px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-500 transition"
                     >
-                        {hasSources ? 'Manage data sources' : 'Connect a data source'}
+                        {hasSources ? 'Manage data sources' : 'Connect live data sources'}
                     </Link>
                 </div>
+
+                {!hasSources && <InstantBaselineWizard />}
             </div>
         )
     }
@@ -270,6 +274,22 @@ export default async function DashboardPage() {
             </div>
 
             <GtmPanel data={gtm} sample={isDemo} />
+
+            <AddictionLoopsPanel
+                workspaceName={
+                    (user?.user_metadata?.company_name as string) ||
+                    (user?.user_metadata?.full_name as string) ||
+                    (isDemo ? 'Brightloop (Demo)' : user?.email?.split('@')[0] || 'My Workspace')
+                }
+                currentScore={latestScore.score}
+                stageLabel={scoreLabel(latestScore.score)}
+                signals={Object.fromEntries(breakdownEntries)}
+                history={history.map((h) => ({ score: h.score, calculated_at: h.calculated_at }))}
+                signalsUsed={signalsUsed}
+                signalsTotal={signalsTotal}
+                verifiedLive={!selfReported && sources.length > 0}
+                isDemo={isDemo}
+            />
 
             {isDemo && (
                 <section aria-labelledby="kpi-heading" className="mb-4">
