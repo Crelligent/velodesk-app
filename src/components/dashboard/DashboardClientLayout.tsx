@@ -40,6 +40,7 @@ const navSections: { id: string; title: string; items: NavItem[] }[] = [
             { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
             { href: '/dashboard/gtm', icon: Target, label: 'GTM Intelligence' },
             { href: '/dashboard/pulse', icon: Activity, label: 'The Pulse' },
+            { href: '/dashboard/studio', icon: Sparkles, label: 'Velodesk Studio' },
         ],
     },
     {
