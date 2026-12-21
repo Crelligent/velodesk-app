@@ -25,14 +25,26 @@ import * as metaAds from './meta-ads'
 import * as shopify from './shopify'
 import * as mailchimp from './mailchimp'
 import * as whatsapp from './whatsapp'
+import {
+    salesforce,
+    quickbooks,
+    xero,
+    ramp,
+    trustpilot,
+    googleAds,
+    segment,
+    hotjar,
+    heap,
+    fullstory,
+} from './extended'
 
 export const PROVIDER_MODULES: Record<string, ProviderModule> = {
-    stripe, paystack, flutterwave, chargebee, paddle, shopify,
-    mixpanel, amplitude, posthog,
+    stripe, paystack, flutterwave, chargebee, paddle, shopify, quickbooks, xero,
+    mixpanel, amplitude, posthog, segment, hotjar, heap, fullstory,
     'google-analytics': googleAnalytics, 'google-search-console': googleSearchConsole,
-    whatsapp, 'meta-ads': metaAds, mailchimp,
-    hubspot, pipedrive, close,
-    intercom, zendesk, typeform, canny,
+    whatsapp, 'meta-ads': metaAds, 'google-ads': googleAds, mailchimp, ramp,
+    hubspot, pipedrive, close, salesforce,
+    intercom, zendesk, typeform, canny, trustpilot,
 }
 
 export function getProviderModule(provider: string): ProviderModule | null {

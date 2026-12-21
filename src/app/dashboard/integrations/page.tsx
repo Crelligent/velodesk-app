@@ -1,60 +1,114 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Shield } from 'lucide-react'
-import { INTEGRATIONS, CATEGORIES, type Integration } from '@/lib/integrations'
-
-// Provider list, auth types and sync support come from the single source of truth in
-// src/lib/integrations.ts, so API-key vs OAuth always matches the save / oauth-start routes.
-// The two sources a founder needs for a first PMF Score, shown together at the top.
-const PRIMARY_SOURCE_IDS = ['paystack', 'stripe'] as const
+import {
+    CheckCircle2,
+    Loader2,
+    Lock,
+    Plug,
+    RefreshCw,
+    Search,
+    Shield,
+    Sparkles,
+    Unplug,
+    X,
+} from 'lucide-react'
+import { INTEGRATIONS, CATEGORIES, type Integration, type IntegrationCategory } from '@/lib/integrations'
 
 const PAYSTACK_KEY_HELP =
     'In your Paystack Dashboard, go to Settings → API Keys & Webhooks and copy your live Secret Key (starts with sk_live_). Velodesk only reads your transaction and customer data; it never creates charges, transfers or refunds.'
 
-// OAuth always starts on the server: /api/integrations/oauth-start sets a CSRF state cookie
-// and redirects to the provider. No provider URLs are built in the browser.
+const STARTER_STACKS: { id: string; label: string; subtitle: string; providerIds: string[] }[] = [
+    {
+        id: 'african-smb',
+        label: 'African SMB Stack',
+        subtitle: 'Paystack · WhatsApp · Meta Ads',
+        providerIds: ['paystack', 'flutterwave', 'whatsapp', 'meta-ads'],
+    },
+    {
+        id: 'saas',
+        label: 'SaaS Stack',
+        subtitle: 'Stripe · PostHog · HubSpot',
+        providerIds: ['stripe', 'posthog', 'mixpanel', 'hubspot', 'intercom'],
+    },
+    {
+        id: 'ecommerce',
+        label: 'E-Commerce Stack',
+        subtitle: 'Shopify · Meta Ads · Mailchimp',
+        providerIds: ['shopify', 'meta-ads', 'mailchimp', 'google-analytics', 'whatsapp'],
+    },
+]
+
+const BRAND_TILE_STYLES: Record<string, { bg: string; text: string; abbr: string }> = {
+    whatsapp: { bg: 'bg-emerald-500/15 border-emerald-500/30', text: 'text-emerald-600', abbr: 'WA' },
+    'meta-ads': { bg: 'bg-blue-500/15 border-blue-500/30', text: 'text-blue-600', abbr: 'MA' },
+    'google-ads': { bg: 'bg-amber-500/15 border-amber-500/30', text: 'text-amber-600', abbr: 'GA' },
+    shopify: { bg: 'bg-lime-500/15 border-lime-500/30', text: 'text-lime-700', abbr: 'SH' },
+    mailchimp: { bg: 'bg-yellow-500/15 border-yellow-500/30', text: 'text-yellow-700', abbr: 'MC' },
+    stripe: { bg: 'bg-indigo-500/15 border-indigo-500/30', text: 'text-indigo-600', abbr: 'ST' },
+    paystack: { bg: 'bg-sky-500/15 border-sky-500/30', text: 'text-sky-600', abbr: 'PS' },
+    flutterwave: { bg: 'bg-orange-500/15 border-orange-500/30', text: 'text-orange-600', abbr: 'FW' },
+    chargebee: { bg: 'bg-amber-500/15 border-amber-500/30', text: 'text-amber-600', abbr: 'CB' },
+    paddle: { bg: 'bg-teal-500/15 border-teal-500/30', text: 'text-teal-600', abbr: 'PD' },
+    quickbooks: { bg: 'bg-emerald-500/15 border-emerald-500/30', text: 'text-emerald-700', abbr: 'QB' },
+    xero: { bg: 'bg-cyan-500/15 border-cyan-500/30', text: 'text-cyan-700', abbr: 'XR' },
+    ramp: { bg: 'bg-lime-500/15 border-lime-500/30', text: 'text-lime-700', abbr: 'RM' },
+    trustpilot: { bg: 'bg-emerald-500/15 border-emerald-500/30', text: 'text-emerald-600', abbr: 'TP' },
+    'google-search-console': { bg: 'bg-sky-500/15 border-sky-500/30', text: 'text-sky-600', abbr: 'SC' },
+}
+
 function oauthStartUrl(providerId: string) {
     return `/api/integrations/oauth-start?provider=${encodeURIComponent(providerId)}`
 }
 
 function initialCredentials(integration: Integration): Record<string, string> {
     return Object.fromEntries(
-        (integration.credentialFields ?? []).map(f => [f.key, f.options?.[0]?.value ?? ''])
+        (integration.credentialFields ?? []).map((f) => [f.key, f.options?.[0]?.value ?? ''])
     )
 }
 
 function missingRequired(integration: Integration, values: Record<string, string>): boolean {
-    return (integration.credentialFields ?? []).some(f => f.required !== false && !values[f.key]?.trim())
+    return (integration.credentialFields ?? []).some((f) => f.required !== false && !values[f.key]?.trim())
+}
+
+function formatSyncedAgo(iso: string | null | undefined): string {
+    if (!iso) return 'Ready'
+    const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60_000))
+    if (mins < 60) return `Synced ${mins}m ago`
+    const hrs = Math.round(mins / 60)
+    if (hrs < 48) return `Synced ${hrs}h ago`
+    return `Synced ${Math.round(hrs / 24)}d ago`
 }
 
 export default function IntegrationsPage() {
     const searchParams = useSearchParams()
-    const [connectedIds, setConnectedIds] = useState<string[]>([])
-    const [connecting, setConnecting] = useState<string | null>(null)
+    const [connectedMap, setConnectedMap] = useState<Record<string, string | null>>({})
+    const [busyId, setBusyId] = useState<string | null>(null)
+    const [syncingId, setSyncingId] = useState<string | null>(null)
+
+    const [searchQuery, setSearchQuery] = useState('')
+    const [activeCategory, setActiveCategory] = useState<'all' | 'connected' | IntegrationCategory>('all')
+    const [activeStack, setActiveStack] = useState<string | null>(null)
+
     const [apiKeyModal, setApiKeyModal] = useState<Integration | null>(null)
-    // Credential form values for the open modal, keyed by CredentialField.key
     const [credValues, setCredValues] = useState<Record<string, string>>({})
     const [modalError, setModalError] = useState<string | null>(null)
-    const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null)
-    // Stripe OAuth confirmation: we show a clear button instead of redirecting automatically.
+    const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
     const [stripePrompt, setStripePrompt] = useState(false)
-    const [preferNgn, setPreferNgn] = useState(false)
     const connectParamHandled = useRef(false)
 
-    // Load connected integrations on mount
+    const connectedIds = useMemo(() => Object.keys(connectedMap), [connectedMap])
+
     useEffect(() => {
         loadConnectedIntegrations()
     }, [])
 
-    // Handle ?connect=<provider> (sent from onboarding): Stripe uses OAuth, the rest an API key
     useEffect(() => {
         if (connectParamHandled.current) return
         const connect = searchParams.get('connect')
-        const target = INTEGRATIONS.find(i => i.id === connect && i.syncSupported)
+        const target = INTEGRATIONS.find((i) => i.id === connect && i.syncSupported)
         if (!target) return
         connectParamHandled.current = true
 
@@ -66,7 +120,6 @@ export default function IntegrationsPage() {
         window.history.replaceState({}, '', '/dashboard/integrations')
     }, [searchParams])
 
-    // Close dialogs with Escape
     useEffect(() => {
         if (!apiKeyModal && !stripePrompt) return
         const onKey = (e: KeyboardEvent) => {
@@ -79,15 +132,12 @@ export default function IntegrationsPage() {
         return () => window.removeEventListener('keydown', onKey)
     }, [apiKeyModal, stripePrompt])
 
-    // Check for OAuth callback success/error
     useEffect(() => {
         const success = searchParams.get('success')
         const error = searchParams.get('error')
-
         if (success) {
             setNotification({ type: 'success', message: `Successfully connected ${success}!` })
             loadConnectedIntegrations()
-            // Clear URL params
             window.history.replaceState({}, '', '/dashboard/integrations')
         } else if (error) {
             setNotification({ type: 'error', message: `Failed to connect: ${error}` })
@@ -95,43 +145,31 @@ export default function IntegrationsPage() {
         }
     }, [searchParams])
 
-    // Auto-dismiss notification
     useEffect(() => {
-        if (notification) {
-            const timer = setTimeout(() => setNotification(null), 5000)
-            return () => clearTimeout(timer)
-        }
+        if (!notification) return
+        const timer = setTimeout(() => setNotification(null), 5000)
+        return () => clearTimeout(timer)
     }, [notification])
 
     async function loadConnectedIntegrations() {
         const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-
+        const {
+            data: { user },
+        } = await supabase.auth.getUser()
         if (!user) return
-
-        // Order the primary sources by the currency chosen at signup (NGN -> Paystack first)
-        setPreferNgn(user.user_metadata?.selected_currency === 'NGN')
 
         const { data } = await supabase
             .from('integration_tokens')
-            .select('provider')
+            .select('provider, last_sync_at, updated_at')
             .eq('user_id', user.id)
             .eq('status', 'connected')
 
         if (data) {
-            setConnectedIds(data.map(d => d.provider))
-        }
-    }
-
-    const handleConnect = async (integration: Integration) => {
-        if (!integration.syncSupported) return // "Coming soon" providers can't be connected
-        if (integration.id === 'stripe') {
-            // Confirm before leaving the site
-            setStripePrompt(true)
-        } else if (integration.authType === 'oauth') {
-            window.location.href = oauthStartUrl(integration.id)
-        } else {
-            openKeyModal(integration)
+            const next: Record<string, string | null> = {}
+            for (const row of data) {
+                next[row.provider as string] = (row.last_sync_at ?? row.updated_at ?? null) as string | null
+            }
+            setConnectedMap(next)
         }
     }
 
@@ -141,14 +179,25 @@ export default function IntegrationsPage() {
         setModalError(null)
     }
 
-    const handleDisconnect = async (integrationId: string) => {
-        setConnecting(integrationId)
+    function handleConnect(integration: Integration) {
+        if (!integration.syncSupported) return
+        if (integration.id === 'stripe') {
+            setStripePrompt(true)
+        } else if (integration.authType === 'oauth') {
+            window.location.href = oauthStartUrl(integration.id)
+        } else {
+            openKeyModal(integration)
+        }
+    }
 
+    async function handleDisconnect(integrationId: string) {
+        setBusyId(integrationId)
         const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-
+        const {
+            data: { user },
+        } = await supabase.auth.getUser()
         if (!user) {
-            setConnecting(null)
+            setBusyId(null)
             return
         }
 
@@ -161,211 +210,491 @@ export default function IntegrationsPage() {
         if (error) {
             setNotification({ type: 'error', message: 'Failed to disconnect integration' })
         } else {
-            setConnectedIds(connectedIds.filter(id => id !== integrationId))
+            setConnectedMap((prev) => {
+                const copy = { ...prev }
+                delete copy[integrationId]
+                return copy
+            })
             setNotification({ type: 'success', message: 'Integration disconnected' })
         }
-
-        setConnecting(null)
+        setBusyId(null)
     }
 
-    const handleApiKeySubmit = async () => {
-        if (!apiKeyModal || missingRequired(apiKeyModal, credValues)) return
+    async function handleSyncNow(integration: Integration) {
+        setSyncingId(integration.id)
+        try {
+            const res = await fetch('/api/integrations/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider: integration.id }),
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok || data.success === false) {
+                setNotification({
+                    type: 'error',
+                    message: data.error || `Sync failed for ${integration.name}`,
+                })
+            } else {
+                setConnectedMap((prev) => ({ ...prev, [integration.id]: new Date().toISOString() }))
+                setNotification({
+                    type: 'success',
+                    message: `${integration.name} synced — your dashboard metrics are updating.`,
+                })
+            }
+        } catch {
+            setNotification({ type: 'error', message: 'Network error during sync.' })
+        } finally {
+            setSyncingId(null)
+        }
+    }
 
-        setConnecting(apiKeyModal.id)
+    async function handleApiKeySubmit() {
+        if (!apiKeyModal || missingRequired(apiKeyModal, credValues)) return
+        setBusyId(apiKeyModal.id)
         setModalError(null)
 
-        // Credentials are validated against the provider and stored server-side
         try {
             const res = await fetch('/api/integrations/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ provider: apiKeyModal.id, credentials: credValues }),
             })
-
             const data = await res.json().catch(() => ({}))
 
             if (!res.ok) {
-                // Keep the modal open so the founder can fix the field (e.g. pick the Typeform NPS question)
                 setModalError(data.error || 'Could not connect. Check the values and try again.')
-                setConnecting(null)
+                setBusyId(null)
                 return
             }
 
-            setConnectedIds(ids => ids.includes(apiKeyModal.id) ? ids : [...ids, apiKeyModal.id])
+            setConnectedMap((prev) => ({ ...prev, [apiKeyModal.id]: new Date().toISOString() }))
             setNotification({
                 type: 'success',
                 message: apiKeyModal.feedsScore
-                    ? `Connected to ${apiKeyModal.name}. Your PMF Score will update in a minute.`
-                    : `Connected to ${apiKeyModal.name}!`,
+                    ? `Connected ${apiKeyModal.name}. Your PMF Score is updating now.`
+                    : `Connected ${apiKeyModal.name}!`,
             })
+            setApiKeyModal(null)
+            setCredValues({})
         } catch {
             setModalError('Network error. Please try again.')
-            setConnecting(null)
-            return
+        } finally {
+            setBusyId(null)
         }
-
-        setApiKeyModal(null)
-        setCredValues({})
-        setConnecting(null)
     }
 
-    const primarySources = (preferNgn ? ['paystack', 'stripe'] : ['stripe', 'paystack'])
-        .map(id => INTEGRATIONS.find(i => i.id === id))
-        .filter((i): i is Integration => Boolean(i))
+    // Estimate how many of the 7 PMF signals are unlocked by currently connected tools
+    const unlockedSignalsCount = useMemo(() => {
+        const covered = new Set<string>()
+        for (const id of connectedIds) {
+            const item = INTEGRATIONS.find((i) => i.id === id)
+            for (const sig of item?.signals ?? []) {
+                covered.add(sig.split(' ')[0].toLowerCase())
+            }
+        }
+        return Math.min(7, covered.size)
+    }, [connectedIds])
 
-    const isPrimaryId = (id: string) => (PRIMARY_SOURCE_IDS as readonly string[]).includes(id)
-    const otherAvailable = INTEGRATIONS.filter(i => i.syncSupported && !isPrimaryId(i.id))
-    const comingSoonList = INTEGRATIONS.filter(i => !i.syncSupported && !isPrimaryId(i.id))
+    const filteredIntegrations = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase()
+        const stackObj = activeStack ? STARTER_STACKS.find((s) => s.id === activeStack) : null
 
-    const renderCard = (integration: Integration) => {
-        const isConnected = connectedIds.includes(integration.id)
-        const isConnecting = connecting === integration.id
-        const isPrimary = (PRIMARY_SOURCE_IDS as readonly string[]).includes(integration.id)
-        const comingSoon = !integration.syncSupported
-
-        return (
-            <div
-                key={integration.id}
-                className={`p-6 md:p-8 border transition-all relative ${isConnected
-                    ? 'border-green-500/30 bg-green-500/5'
-                    : 'border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.16)] hover:bg-[rgba(255,255,255,0.02)]'
-                    }`}
-            >
-                {comingSoon && !isConnected && (
-                    <span className="absolute top-4 right-4 text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.1em] px-2 py-1 border border-[rgba(255,255,255,0.12)]">
-                        Coming soon
-                    </span>
-                )}
-
-                {!comingSoon && (integration.recommended || isPrimary) && !isConnected && (
-                    <span className="absolute top-4 right-4 text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.1em] px-2 py-1 border border-[rgba(255,255,255,0.12)]">
-                        Recommended
-                    </span>
-                )}
-
-                {isConnected && (
-                    <span className="absolute top-4 right-4 text-[0.6rem] text-green-400 uppercase tracking-[0.1em] px-2 py-1 border border-green-500/30 bg-green-500/10">
-                        ✓ Connected
-                    </span>
-                )}
-
-                <div className="h-8 mb-6 flex items-center">
-                    {integration.logo ? (
-                        <img
-                            src={integration.logo}
-                            alt=""
-                            className="h-8 w-auto object-contain transition-transform duration-300 hover:scale-105"
-                        />
-                    ) : (
-                        <span className="text-2xl opacity-80" aria-hidden="true">{integration.icon}</span>
-                    )}
-                </div>
-
-                <h3 className="font-outfit text-[1.1rem] font-light tracking-wide mb-3">
-                    {integration.name}
-                </h3>
-
-                <p className="text-[0.8rem] text-[#8A8A8A] font-light leading-relaxed mb-3">
-                    {integration.description}
-                </p>
-
-                {!comingSoon && (
-                    <p className="text-[0.75rem] text-gray-300 mb-6">
-                        {integration.feedsScore
-                            ? `Feeds your PMF Score${integration.signals?.length ? `: ${integration.signals.join(', ')}` : ''}.`
-                            : 'Syncs data; not used in your PMF Score yet.'}
-                    </p>
-                )}
-                {comingSoon && (
-                    <p className="text-[0.75rem] text-[#8A8A8A] mb-6">{integration.unsupportedReason}</p>
-                )}
-
-                <div className="flex items-center gap-2">
-                    {isConnected ? (
-                        <button
-                            type="button"
-                            onClick={() => handleDisconnect(integration.id)}
-                            disabled={isConnecting}
-                            aria-label={`Disconnect ${integration.name}`}
-                            className="text-[0.7rem] uppercase tracking-[0.15em] text-red-400 hover:text-red-300 transition rounded px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                        >
-                            {isConnecting ? 'Disconnecting...' : 'Disconnect'}
-                        </button>
-                    ) : comingSoon ? (
-                        <span className="text-[0.7rem] uppercase tracking-[0.15em] text-[#8A8A8A]">
-                            Not available yet
-                        </span>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => handleConnect(integration)}
-                            disabled={isConnecting}
-                            aria-label={`Connect ${integration.name}`}
-                            className={isPrimary
-                                ? 'px-4 py-2 bg-white text-black text-[0.75rem] font-medium uppercase tracking-[0.1em] rounded-lg hover:bg-gray-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]'
-                                : 'text-[0.7rem] uppercase tracking-[0.15em] text-white hover:text-green-400 transition rounded px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'}
-                        >
-                            {isConnecting
-                                ? 'Connecting...'
-                                : isPrimary
-                                    ? `Connect ${integration.name}`
-                                    : integration.authType === 'oauth' ? 'Connect with OAuth' : 'Connect with API Key'}
-                        </button>
-                    )}
-                </div>
-            </div>
-        )
-    }
+        return INTEGRATIONS.filter((item) => {
+            if (stackObj && !stackObj.providerIds.includes(item.id)) return false
+            if (activeCategory === 'connected' && !connectedMap[item.id]) return false
+            if (activeCategory !== 'all' && activeCategory !== 'connected' && item.category !== activeCategory) {
+                return false
+            }
+            if (!q) return true
+            return (
+                item.name.toLowerCase().includes(q) ||
+                item.description.toLowerCase().includes(q) ||
+                (item.signals ?? []).some((s) => s.toLowerCase().includes(q))
+            )
+        }).sort((a, b) => {
+            const aConn = connectedMap[a.id] ? 1 : 0
+            const bConn = connectedMap[b.id] ? 1 : 0
+            if (aConn !== bConn) return bConn - aConn
+            const aRec = a.recommended ? 1 : 0
+            const bRec = b.recommended ? 1 : 0
+            return bRec - aRec
+        })
+    }, [searchQuery, activeCategory, activeStack, connectedMap])
 
     return (
-        <div>
-            {/* Notification */}
+        <div className="max-w-6xl mx-auto pb-20 space-y-6">
+            {/* Toast Notification */}
             {notification && (
-                <div className={`fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-lg ${notification.type === 'success'
-                        ? 'bg-green-500/20 border border-green-500/30 text-green-400'
-                        : 'bg-red-500/20 border border-red-500/30 text-red-400'
-                    }`}>
-                    {notification.message}
+                <div
+                    className={`fixed top-5 right-5 z-50 px-5 py-3.5 rounded-xl shadow-xl border text-xs font-medium flex items-center gap-2.5 ${
+                        notification.type === 'success'
+                            ? 'bg-emerald-600 border-emerald-500 text-white'
+                            : 'bg-rose-600 border-rose-500 text-white'
+                    }`}
+                >
+                    <span>{notification.message}</span>
+                    <button
+                        type="button"
+                        onClick={() => setNotification(null)}
+                        aria-label="Dismiss"
+                        className="opacity-80 hover:opacity-100"
+                    >
+                        <X size={14} />
+                    </button>
                 </div>
             )}
 
-            {/* API Key Modal */}
+            {/* Executive Header + Stack Readiness Meter */}
+            <section className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-500">
+                        <Plug size={13} />
+                        Integration Hub · {INTEGRATIONS.length} Live Connectors
+                    </div>
+                    <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
+                        Connect Your Revenue, Product &amp; GTM Stack
+                    </h1>
+                    <p className="text-xs md:text-sm text-[#8A8A8A] max-w-xl">
+                        Every connector is read-only and encrypted. Connect your payment, messaging, and ad channels to stream verified PMF and GTM telemetry automatically.
+                    </p>
+                </div>
+
+                <div className="lg:w-80 shrink-0 p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-white">Stack Readiness</span>
+                        <span className="font-mono font-semibold text-indigo-500 tabular-nums">
+                            {connectedIds.length} connected · {unlockedSignalsCount}/7 signals
+                        </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div
+                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all"
+                            style={{ width: `${Math.max(6, Math.round((unlockedSignalsCount / 7) * 100))}%` }}
+                        />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#8A8A8A]">
+                        <Shield size={12} className="text-emerald-500 shrink-0" />
+                        Read-only access · Revoke anytime in 1 click
+                    </div>
+                </div>
+            </section>
+
+            {/* 1-Click Starter Stack Presets */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {STARTER_STACKS.map((stack) => {
+                    const isActive = activeStack === stack.id
+                    return (
+                        <button
+                            key={stack.id}
+                            type="button"
+                            onClick={() => {
+                                setActiveStack(isActive ? null : stack.id)
+                                setActiveCategory('all')
+                            }}
+                            className={`text-left p-4 rounded-xl border transition flex items-center justify-between gap-3 ${
+                                isActive
+                                    ? 'bg-indigo-600/10 border-indigo-500 text-white'
+                                    : 'bg-white/[0.03] border-white/10 hover:border-indigo-500/40 text-white'
+                            }`}
+                        >
+                            <div>
+                                <div className="text-xs font-semibold flex items-center gap-1.5">
+                                    <Sparkles size={12} className="text-indigo-500" />
+                                    {stack.label}
+                                </div>
+                                <div className="text-[11px] text-[#8A8A8A] mt-0.5">{stack.subtitle}</div>
+                            </div>
+                            <span
+                                className={`text-[10px] font-semibold px-2 py-1 rounded-md ${
+                                    isActive
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'bg-white/[0.05] text-[#8A8A8A]'
+                                }`}
+                            >
+                                {isActive ? 'Showing' : 'Filter'}
+                            </span>
+                        </button>
+                    )
+                })}
+            </section>
+
+            {/* Search + Category Filter Bar */}
+            <section className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveCategory('all')
+                            setActiveStack(null)
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                            activeCategory === 'all' && !activeStack
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-white/[0.03] border border-white/10 text-[#8A8A8A] hover:text-white'
+                        }`}
+                    >
+                        All ({INTEGRATIONS.length})
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveCategory('connected')
+                            setActiveStack(null)
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                            activeCategory === 'connected'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-white/[0.03] border border-white/10 text-[#8A8A8A] hover:text-white'
+                        }`}
+                    >
+                        Connected ({connectedIds.length})
+                    </button>
+                    {CATEGORIES.map((cat) => (
+                        <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => {
+                                setActiveCategory(cat.id)
+                                setActiveStack(null)
+                            }}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                                activeCategory === cat.id
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'bg-white/[0.03] border border-white/10 text-[#8A8A8A] hover:text-white'
+                            }`}
+                        >
+                            {cat.label.split(' ')[0]}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="relative w-full md:w-64 shrink-0">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A8A]" />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search Paystack, WhatsApp..."
+                        className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-white/[0.03] border border-white/10 text-white placeholder:text-[#8A8A8A] focus:outline-none focus:border-indigo-500"
+                    />
+                </div>
+            </section>
+
+            {/* Modern Rounded Cards Grid */}
+            {filteredIntegrations.length === 0 ? (
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-12 text-center">
+                    <p className="text-sm font-medium text-white mb-1">No integrations match your filter</p>
+                    <p className="text-xs text-[#8A8A8A] mb-4">
+                        Clear your search or switch back to All Connectors to browse all {INTEGRATIONS.length} tools.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSearchQuery('')
+                            setActiveCategory('all')
+                            setActiveStack(null)
+                        }}
+                        className="px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500 transition"
+                    >
+                        Show All Integrations
+                    </button>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredIntegrations.map((integration) => {
+                        const isConnected = Object.prototype.hasOwnProperty.call(connectedMap, integration.id)
+                        const isBusy = busyId === integration.id
+                        const isSyncing = syncingId === integration.id
+                        const tile = BRAND_TILE_STYLES[integration.id] ?? {
+                            bg: 'bg-indigo-500/10 border-indigo-500/20',
+                            text: 'text-indigo-500',
+                            abbr: integration.name.slice(0, 2).toUpperCase(),
+                        }
+
+                        return (
+                            <article
+                                key={integration.id}
+                                className={`rounded-2xl p-5 border transition flex flex-col justify-between gap-4 ${
+                                    isConnected
+                                        ? 'bg-emerald-500/[0.04] border-emerald-500/35'
+                                        : 'bg-white/[0.03] border-white/10 hover:border-indigo-500/40'
+                                }`}
+                            >
+                                <div>
+                                    <div className="flex items-start justify-between gap-3 mb-3.5">
+                                        {integration.logo ? (
+                                            <div className="h-10 w-10 rounded-xl bg-white border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+                                                <img
+                                                    src={integration.logo}
+                                                    alt=""
+                                                    className="max-h-7 max-w-7 object-contain"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div
+                                                className={`h-10 w-10 rounded-xl border flex items-center justify-center text-xs font-bold tracking-tight shrink-0 ${tile.bg} ${tile.text}`}
+                                            >
+                                                {tile.abbr}
+                                            </div>
+                                        )}
+
+                                        {isConnected ? (
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                                <CheckCircle2 size={11} />
+                                                Connected
+                                            </span>
+                                        ) : integration.recommended ? (
+                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                                                Recommended
+                                            </span>
+                                        ) : (
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium text-[#8A8A8A] border border-white/10">
+                                                {integration.authType === 'oauth' ? 'OAuth' : 'API Key'}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <h3 className="text-sm font-semibold text-white mb-1">{integration.name}</h3>
+                                    <p className="text-xs text-[#8A8A8A] leading-relaxed mb-3">
+                                        {integration.description}
+                                    </p>
+
+                                    {integration.signals && integration.signals.length > 0 && (
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {integration.signals.map((sig) => (
+                                                <span
+                                                    key={sig}
+                                                    className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.04] border border-white/10 text-white/80"
+                                                >
+                                                    {sig}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                                    {isConnected ? (
+                                        <>
+                                            <span className="text-[11px] text-[#8A8A8A]">
+                                                {formatSyncedAgo(connectedMap[integration.id])}
+                                            </span>
+                                            <div className="flex items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSyncNow(integration)}
+                                                    disabled={isSyncing}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.05] border border-white/10 text-white hover:bg-white/[0.1] disabled:opacity-50 transition"
+                                                >
+                                                    <RefreshCw
+                                                        size={12}
+                                                        className={isSyncing ? 'animate-spin' : ''}
+                                                    />
+                                                    {isSyncing ? 'Syncing' : 'Sync'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDisconnect(integration.id)}
+                                                    disabled={isBusy}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 disabled:opacity-50 transition"
+                                                    title={`Disconnect ${integration.name}`}
+                                                >
+                                                    <Unplug size={12} />
+                                                    Disconnect
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleConnect(integration)}
+                                            disabled={isBusy}
+                                            className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+                                        >
+                                            {isBusy ? (
+                                                <>
+                                                    <Loader2 size={13} className="animate-spin" />
+                                                    Connecting...
+                                                </>
+                                            ) : integration.authType === 'oauth' ? (
+                                                `Connect ${integration.name}`
+                                            ) : (
+                                                `Connect ${integration.name}`
+                                            )}
+                                        </button>
+                                    )}
+                                </div>
+                            </article>
+                        )
+                    })}
+                </div>
+            )}
+
+            {/* Guided Connect Modal (Theme-Adaptive) */}
             {apiKeyModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto">
-                    <div role="dialog" aria-modal="true" aria-labelledby="api-key-modal-title" className="bg-[#0a0a0a] border border-[rgba(255,255,255,0.1)] rounded-xl p-6 sm:p-8 max-w-md w-full my-auto">
-                        <h2 id="api-key-modal-title" className="font-outfit text-xl font-light mb-2">
-                            Connect {apiKeyModal.name}
-                        </h2>
-                        <p className="text-[#8A8A8A] text-sm mb-6">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="api-key-modal-title"
+                        className="w-full max-w-md rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-6 space-y-5 my-auto"
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-indigo-600 mb-1">
+                                    <Lock size={11} />
+                                    Read-Only · Encrypted
+                                </div>
+                                <h2 id="api-key-modal-title" className="text-lg font-semibold text-slate-900">
+                                    Connect {apiKeyModal.name}
+                                </h2>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setApiKeyModal(null)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                                aria-label="Close"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+
+                        <p className="text-xs text-slate-600 leading-relaxed">
                             {apiKeyModal.id === 'paystack'
                                 ? PAYSTACK_KEY_HELP
-                                : `Velodesk only reads data from ${apiKeyModal.name}; read-only keys are enough.`}
+                                : `Velodesk only reads metrics from ${apiKeyModal.name}. Your credentials are validated live and encrypted server-side.`}
                         </p>
 
                         <form
-                            onSubmit={(e) => { e.preventDefault(); handleApiKeySubmit() }}
-                            className="space-y-4 mb-6"
-                            id="credentials-form"
+                            onSubmit={(e) => {
+                                e.preventDefault()
+                                handleApiKeySubmit()
+                            }}
+                            className="space-y-4"
                         >
                             {(apiKeyModal.credentialFields ?? []).map((field, index) => {
                                 const inputId = `cred-${apiKeyModal.id}-${field.key}`
-                                const helpId = `${inputId}-help`
-                                const inputClass = 'w-full px-4 py-3 bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.1)] rounded-lg text-white placeholder-[#8A8A8A] focus:outline-none focus:border-[rgba(255,255,255,0.4)] focus-visible:ring-2 focus-visible:ring-white/60'
+                                const inputClass =
+                                    'w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
                                 return (
                                     <div key={field.key}>
-                                        <label htmlFor={inputId} className="block text-xs text-white/80 mb-1">
-                                            {field.label}{field.required === false ? ' (optional)' : ''}
+                                        <label htmlFor={inputId} className="block text-xs font-medium text-slate-800 mb-1">
+                                            {index + 1}. {field.label}
+                                            {field.required === false ? ' (optional)' : ''}
                                         </label>
                                         {field.options ? (
                                             <select
                                                 id={inputId}
-                                                aria-describedby={helpId}
                                                 value={credValues[field.key] ?? ''}
-                                                onChange={(e) => setCredValues(v => ({ ...v, [field.key]: e.target.value }))}
+                                                onChange={(e) =>
+                                                    setCredValues((v) => ({ ...v, [field.key]: e.target.value }))
+                                                }
                                                 className={inputClass}
                                             >
-                                                {field.options.map(o => (
-                                                    <option key={o.value} value={o.value} className="bg-[#0a0a0a]">{o.label}</option>
+                                                {field.options.map((o) => (
+                                                    <option key={o.value} value={o.value}>
+                                                        {o.label}
+                                                    </option>
                                                 ))}
                                             </select>
                                         ) : (
@@ -375,74 +704,85 @@ export default function IntegrationsPage() {
                                                 autoFocus={index === 0}
                                                 autoComplete="off"
                                                 spellCheck={false}
-                                                aria-describedby={helpId}
                                                 value={credValues[field.key] ?? ''}
-                                                onChange={(e) => setCredValues(v => ({ ...v, [field.key]: e.target.value }))}
+                                                onChange={(e) =>
+                                                    setCredValues((v) => ({ ...v, [field.key]: e.target.value }))
+                                                }
                                                 placeholder={field.placeholder}
                                                 className={inputClass}
                                             />
                                         )}
-                                        <p id={helpId} className="mt-1 text-[11px] text-[#8A8A8A] leading-snug">{field.help}</p>
+                                        <p className="mt-1 text-[11px] text-slate-500 leading-snug">{field.help}</p>
                                     </div>
                                 )
                             })}
+
+                            {modalError && (
+                                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                                    {modalError}
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setApiKeyModal(null)}
+                                    className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={busyId === apiKeyModal.id || missingRequired(apiKeyModal, credValues)}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+                                >
+                                    {busyId === apiKeyModal.id ? (
+                                        <>
+                                            <Loader2 size={13} className="animate-spin" />
+                                            Verifying...
+                                        </>
+                                    ) : (
+                                        'Verify & Connect'
+                                    )}
+                                </button>
+                            </div>
                         </form>
-
-                        {modalError && (
-                            <p role="alert" className="mb-6 text-sm text-red-400 break-words">{modalError}</p>
-                        )}
-
-                        <div className="bg-[#050505] border border-[rgba(255,255,255,0.05)] rounded p-4 mb-6 text-[11px] text-[#8A8A8A] leading-relaxed">
-                            <span className="text-white/90 font-medium block mb-1">You're in control.</span>
-                            VeloDesk always respects your data preferences, and is limited to the specific read-only permissions you've explicitly granted during integration.<br/><br/>
-                            <span className="text-white/90 font-medium block mb-1">Data shared during integration.</span>
-                            By connecting {apiKeyModal.name}, you allow VeloDesk to securely access: (1) basic account information, and (2) a real-time stream of product and revenue events necessary to calculate your PMF Score. Our policies require that VeloDesk only reads relevant content required to generate your signals. We guarantee that your data is strictly used for calculating your PMF score and is never shared, trained on, or monetized. This data will be used as described in the Crelligent <Link href="#" className="text-white/70 hover:text-white underline decoration-white/30">Terms of Use</Link> and <Link href="#" className="text-white/70 hover:text-white underline decoration-white/30">Privacy Notice</Link>.
-                        </div>
-
-                        <div className="flex gap-4">
-                            <button
-                                type="button"
-                                onClick={() => { setApiKeyModal(null); setModalError(null) }}
-                                className="flex-1 px-4 py-3 border border-[rgba(255,255,255,0.1)] text-[#8A8A8A] hover:text-white hover:border-[rgba(255,255,255,0.2)] transition rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                form="credentials-form"
-                                disabled={connecting === apiKeyModal.id || missingRequired(apiKeyModal, credValues)}
-                                className="flex-1 px-4 py-3 bg-white text-black font-medium hover:bg-gray-100 transition rounded-lg disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
-                            >
-                                {connecting === apiKeyModal.id ? 'Connecting...' : 'Connect'}
-                            </button>
-                        </div>
                     </div>
                 </div>
             )}
 
-            {/* Stripe OAuth confirmation */}
+            {/* Stripe OAuth Confirmation Modal */}
             {stripePrompt && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-                    <div role="dialog" aria-modal="true" aria-labelledby="stripe-modal-title" className="bg-[#0a0a0a] border border-[rgba(255,255,255,0.1)] rounded-xl p-6 sm:p-8 max-w-md w-full">
-                        <h2 id="stripe-modal-title" className="font-outfit text-xl font-light mb-2">
-                            Connect Stripe
-                        </h2>
-                        <p className="text-[#8A8A8A] text-sm mb-6 leading-relaxed">
-                            You&apos;ll leave Velodesk and go to Stripe to approve read-only access to your
-                            account. Stripe will send you back here when you&apos;re done.
-                        </p>
-                        <div className="flex flex-col-reverse sm:flex-row gap-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="w-full max-w-md rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-6 space-y-4"
+                    >
+                        <div className="flex items-start justify-between">
+                            <h2 className="text-lg font-semibold text-slate-900">Connect Stripe (Read-Only)</h2>
                             <button
                                 type="button"
                                 onClick={() => setStripePrompt(false)}
-                                className="flex-1 px-4 py-3 border border-[rgba(255,255,255,0.1)] text-[#8A8A8A] hover:text-white hover:border-[rgba(255,255,255,0.2)] transition rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                            You will be redirected to Stripe to authorize read-only access to your subscriptions, invoices, and customer counts. Velodesk never initiates charges or refunds.
+                        </p>
+                        <div className="flex items-center justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setStripePrompt(false)}
+                                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100"
                             >
                                 Cancel
                             </button>
                             <a
                                 href={oauthStartUrl('stripe')}
-                                autoFocus
-                                className="flex-1 px-4 py-3 bg-white text-black text-center font-medium hover:bg-gray-100 transition rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+                                className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition"
                             >
                                 Continue to Stripe
                             </a>
@@ -450,98 +790,6 @@ export default function IntegrationsPage() {
                     </div>
                 </div>
             )}
-
-            <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-12">
-                <div>
-                    <div className="text-[0.65rem] text-[#8A8A8A] uppercase tracking-[0.3em] mb-4">Data Sources</div>
-                    <h1 className="font-outfit text-[2.5rem] font-extralight tracking-tight mb-4">
-                        Connect your integrations
-                    </h1>
-                    <p className="text-[#8A8A8A] text-[1.1rem] font-light leading-relaxed max-w-xl mb-6">
-                        Link your existing tools to feed real-time signals into our validation engine.
-                    </p>
-                    
-                    {/* Data Integrity Note */}
-                    <div className="flex items-start gap-3 bg-white/[0.02] border border-white/5 rounded-lg p-4 max-w-xl">
-                        <div className="mt-0.5">
-                            <Shield className="w-4 h-4 text-[#7B61FF]" />
-                        </div>
-                        <div>
-                            <div className="text-sm text-white/90 font-medium mb-1">Strict Data Integrity Enforced</div>
-                            <div className="text-xs text-[#8A8A8A] leading-relaxed">
-                                Incoming data streams are secured via OAuth 2.0 and processed using cryptographic idempotency keys. Duplicate webhooks are automatically rejected at the database level to mathematically guarantee zero double-counting. <strong>VeloDesk guarantees that your data is strictly used for calculating your PMF score and is never shared, trained on, or monetized.</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 text-[0.7rem] text-[#8A8A8A] uppercase tracking-[0.15em]">
-                    <span className={`w-[6px] h-[6px] rounded-full ${connectedIds.length > 0 ? 'bg-green-500' : 'bg-[#404040]'}`} />
-                    {connectedIds.length} connected
-                </div>
-            </div>
-
-            {/* Recommended: the two sources needed for a first PMF Score */}
-            <section aria-labelledby="primary-sources-heading" className="mb-12">
-                <h2 id="primary-sources-heading" className="text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.25em] pb-6 mb-6 border-b border-[rgba(255,255,255,0.08)]">
-                    Start here: connect your payments
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                    {primarySources.map(renderCard)}
-                </div>
-            </section>
-
-            {/* Other available sources (sync supported) */}
-            {otherAvailable.length > 0 && (
-                <section aria-labelledby="other-sources-heading" className="mb-12">
-                    <h2 id="other-sources-heading" className="text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.25em] pb-6 mb-6 border-b border-[rgba(255,255,255,0.08)]">
-                        Other data sources
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                        {otherAvailable.map(renderCard)}
-                    </div>
-                </section>
-            )}
-
-            {/* Coming soon: listed for visibility, cannot be connected */}
-            <section aria-labelledby="coming-soon-heading" className="mb-12">
-                <h2 id="coming-soon-heading" className="text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.25em] pb-6 mb-2 border-b border-[rgba(255,255,255,0.08)]">
-                    Coming soon
-                </h2>
-                <p className="text-[0.8rem] text-[#8A8A8A] mb-6">
-                    These integrations aren&apos;t available yet and don&apos;t affect your PMF Score.
-                </p>
-                {CATEGORIES.map((category) => {
-                    const categoryIntegrations = comingSoonList.filter(i => i.category === category.id)
-                    if (categoryIntegrations.length === 0) return null
-
-                    return (
-                        <div key={category.id} className="mb-10">
-                            <h3 className="text-[0.6rem] text-[#8A8A8A] uppercase tracking-[0.2em] mb-4">
-                                {category.label}
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                                {categoryIntegrations.map(renderCard)}
-                            </div>
-                        </div>
-                    )
-                })}
-            </section>
-
-            {/* Footer */}
-            <div className="flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center py-12 border-t border-[rgba(255,255,255,0.04)] mt-8">
-                <div className="text-[0.8rem] text-[#8A8A8A]">
-                    {connectedIds.length === 0
-                        ? 'No integrations connected yet'
-                        : `${connectedIds.length} integration${connectedIds.length > 1 ? 's' : ''} connected`
-                    }
-                </div>
-                <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-4 px-10 py-5 bg-white text-black font-outfit font-medium text-[0.8rem] uppercase tracking-[0.1em] hover:-translate-y-0.5 hover:shadow-[0_10px_40px_rgba(255,255,255,0.1)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
-                >
-                    Go to Dashboard
-                </Link>
-            </div>
         </div>
     )
 }

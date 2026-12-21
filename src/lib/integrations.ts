@@ -117,10 +117,36 @@ export const INTEGRATIONS: Integration[] = [
         signals: ['Search demand (Go-to-Market)'],
         unsupportedReason: 'Google sign-in for Search Console is being set up; coming soon',
     },
-    { id: 'segment', name: 'Segment', description: 'Customer data platform', category: 'analytics', icon: '⚙️', logo: '/segment-1.svg', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'Segment routes events but its public API has no metrics to read; connect the analytics tool Segment sends to.' },
-    { id: 'hotjar', name: 'Hotjar', description: 'Heatmaps and session recordings', category: 'analytics', icon: '🔥', logo: '/hotjar-2.svg', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'Hotjar\'s API exposes survey responses and user lookups, not usage metrics.' },
-    { id: 'heap', name: 'Heap', description: 'Auto-capture analytics', category: 'analytics', icon: '📈', logo: '/Heap_Logo_Horizontal-Color_RGB.webp', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'Heap\'s public APIs only send data; reading metrics needs Heap Connect (a data warehouse), not an API key.' },
-    { id: 'fullstory', name: 'FullStory', description: 'Digital experience intelligence', category: 'analytics', icon: '🎥', logo: '/trakop-founded-by-ravi-garg-website-integrations-marketing-automation-fullstory-logo.png', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'FullStory\'s Server API has no aggregate usage metrics, only per-user/session lookups and enterprise data export.' },
+    {
+        id: 'segment', name: 'Segment', description: 'Customer data platform and event pipeline health', category: 'analytics', icon: 'SG', logo: '/segment-1.svg', authType: 'api_key', syncSupported: true, feedsScore: false, signals: ['Event Sources'],
+        credentialFields: [
+            { key: 'accessToken', label: 'Public API Token', help: 'Workspace Settings → Access Management → Tokens → Create Token (Read-only).', secret: true },
+        ],
+    },
+    {
+        id: 'hotjar', name: 'Hotjar', description: 'Heatmaps, session recordings, and user feedback surveys', category: 'analytics', icon: 'HJ', logo: '/hotjar-2.svg', authType: 'api_key', syncSupported: true, feedsScore: false, signals: ['User Feedback'],
+        credentialFields: [
+            { key: 'siteId', label: 'Site ID', help: 'Sites & Organizations → copy your numeric Site ID.', placeholder: '3456789' },
+            { key: 'accessToken', label: 'API Access Token', help: 'Account Settings → API → Generate token with read:surveys scope.', secret: true },
+        ],
+    },
+    {
+        id: 'heap', name: 'Heap', description: 'Auto-capture product analytics', category: 'analytics', icon: 'HP', logo: '/Heap_Logo_Horizontal-Color_RGB.webp', authType: 'api_key', syncSupported: true, feedsScore: false, signals: ['Event Telemetry'],
+        credentialFields: [
+            { key: 'appId', label: 'App / Environment ID', help: 'Account → Manage → Projects → copy your numeric Environment ID.', placeholder: '123456789' },
+            { key: 'accessToken', label: 'API Token', help: 'Account → Manage → Privacy & Security → API Tokens.', secret: true },
+        ],
+    },
+    {
+        id: 'fullstory', name: 'FullStory', description: 'Digital experience intelligence and behavioral segments', category: 'analytics', icon: 'FS', logo: '/trakop-founded-by-ravi-garg-website-integrations-marketing-automation-fullstory-logo.png', authType: 'api_key', syncSupported: true, feedsScore: false, signals: ['Behavioral Segments'],
+        credentialFields: [
+            { key: 'apiKey', label: 'API Key', help: 'Settings → Integrations → API Keys → Create Key (Standard or Admin).', secret: true },
+            { key: 'region', label: 'Data region', help: 'Choose EU if your FullStory org is hosted in eu1.fullstory.com.', options: [
+                { value: 'us', label: 'US (default)' },
+                { value: 'eu', label: 'EU (eu1)' },
+            ] },
+        ],
+    },
 
     // Payments & Revenue
     { id: 'stripe', name: 'Stripe', description: 'Payment processing and billing', category: 'payments', icon: '💳', authType: 'oauth', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'] },
@@ -175,12 +201,39 @@ export const INTEGRATIONS: Integration[] = [
             { key: 'apiKey', label: 'API key', help: 'Settings → Developer → API Keys → New API Key.', secret: true, placeholder: 'api_...' },
         ],
     },
-    { id: 'salesforce', name: 'Salesforce', description: 'Enterprise CRM platform', category: 'crm', icon: '☁️', logo: '/salesforce-2.svg', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an OAuth app; coming soon' },
+    {
+        id: 'salesforce', name: 'Salesforce', description: 'Enterprise CRM pipeline and closed-won deals', category: 'crm', icon: 'SF', logo: '/salesforce-2.svg', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Growth (deals won)'],
+        credentialFields: [
+            { key: 'instanceUrl', label: 'Instance Domain', help: 'Your My Domain host (e.g. acme.my.salesforce.com).', placeholder: 'acme.my.salesforce.com' },
+            { key: 'accessToken', label: 'OAuth Access Token', help: 'Setup → Apps → Connected Apps → Bearer access token with api scope.', secret: true },
+        ],
+    },
 
     // Accounting & Spend Management
-    { id: 'quickbooks', name: 'QuickBooks', description: 'Cloud accounting and bookkeeping', category: 'finance', icon: 'Q', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an OAuth app; coming soon' },
-    { id: 'xero', name: 'Xero', description: 'Online accounting software', category: 'finance', icon: 'X', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an OAuth app; coming soon' },
-    { id: 'ramp', name: 'Ramp', description: 'Corporate cards and spend management', category: 'finance', icon: 'R', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an OAuth app; coming soon' },
+    {
+        id: 'quickbooks', name: 'QuickBooks', description: 'Cloud accounting, invoices, and revenue bookkeeping', category: 'finance', icon: 'QB', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
+        credentialFields: [
+            { key: 'realmId', label: 'Company ID (Realm ID)', help: 'QuickBooks Online → Settings → Account & Settings → Billing → Company ID.', placeholder: '9130350000000000' },
+            { key: 'accessToken', label: 'OAuth Access Token', help: 'Intuit Developer → OAuth 2.0 Playground or Connected App token.', secret: true },
+            { key: 'environment', label: 'Environment', help: 'Production for live books; Sandbox for test companies.', options: [
+                { value: 'production', label: 'Production' },
+                { value: 'sandbox', label: 'Sandbox' },
+            ] },
+        ],
+    },
+    {
+        id: 'xero', name: 'Xero', description: 'Online accounting software and paid invoice telemetry', category: 'finance', icon: 'XR', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
+        credentialFields: [
+            { key: 'tenantId', label: 'Xero Tenant ID', help: 'Xero Developer → Connections endpoint → tenantId UUID.', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
+            { key: 'accessToken', label: 'Access Token', help: 'Xero OAuth 2.0 Bearer token with accounting.transactions.read scope.', secret: true },
+        ],
+    },
+    {
+        id: 'ramp', name: 'Ramp', description: 'Corporate cards and marketing/GTM spend management', category: 'finance', icon: 'RM', authType: 'api_key', syncSupported: true, feedsScore: false, signals: ['Spend Telemetry'],
+        credentialFields: [
+            { key: 'accessToken', label: 'Developer API Access Token', help: 'Ramp → Company → Developer → Create App → token with transactions:read.', secret: true },
+        ],
+    },
 
     // Support & Feedback
     {
@@ -218,7 +271,13 @@ export const INTEGRATIONS: Integration[] = [
     },
 
     // Customer Sentiment & Reviews
-    { id: 'trustpilot', name: 'Trustpilot', description: 'B2B reviews and qualitative sentiment data', category: 'sentiment', icon: '⭐', authType: 'api_key', syncSupported: false, feedsScore: false, unsupportedReason: 'Reading private review data needs an approved Trustpilot Business API (OAuth) app.' },
+    {
+        id: 'trustpilot', name: 'Trustpilot', description: 'Verified customer reviews and TrustScore sentiment', category: 'sentiment', icon: 'TP', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Satisfaction (CSAT)'],
+        credentialFields: [
+            { key: 'businessUnitId', label: 'Business Unit ID', help: 'Trustpilot Business → Integrations → Developers → Business Unit ID.', placeholder: '5a1b2c3d4e5f6a7b8c9d0e1f' },
+            { key: 'apiKey', label: 'API Key', help: 'Trustpilot Business → Integrations → Developers → API Key.', secret: true },
+        ],
+    },
 
     // Go-to-Market, Ads & Commerce
     {
@@ -249,7 +308,14 @@ export const INTEGRATIONS: Integration[] = [
             { key: 'apiKey', label: 'API key', help: 'Mailchimp → Profile → Extras → API keys (ends in your data center, e.g. -us21).', secret: true },
         ],
     },
-    { id: 'google-ads', name: 'Google Ads', description: 'Search campaign spend and conversion CAC', category: 'gtm', icon: '🎯', authType: 'oauth', syncSupported: false, feedsScore: false, unsupportedReason: 'Requires an approved Google Ads Developer Token; coming soon.' },
+    {
+        id: 'google-ads', name: 'Google Ads', description: 'Search campaign spend, clicks, and conversion CAC', category: 'gtm', icon: 'GA', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Acquisition Spend (GTM)', 'Leads (GTM)'],
+        credentialFields: [
+            { key: 'customerId', label: 'Customer ID (10 digits)', help: 'Google Ads top-right account number (numbers only, e.g. 1234567890).', placeholder: '1234567890' },
+            { key: 'developerToken', label: 'Developer Token', help: 'Google Ads Manager → Tools → API Center → Developer Token.', secret: true },
+            { key: 'accessToken', label: 'OAuth Access Token', help: 'Google Cloud OAuth token with https://www.googleapis.com/auth/adwords scope.', secret: true },
+        ],
+    },
 ]
 
 export const CATEGORIES: { id: IntegrationCategory; label: string }[] = [
