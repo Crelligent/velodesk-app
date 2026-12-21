@@ -39,7 +39,7 @@ const navSections: { id: string; title: string; items: NavItem[] }[] = [
         items: [
             { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
             { href: '/dashboard/gtm', icon: Target, label: 'GTM Intelligence' },
-            { href: '/dashboard/pulse', icon: Activity, label: 'The Pulse', sample: true },
+            { href: '/dashboard/pulse', icon: Activity, label: 'The Pulse' },
         ],
     },
     {
@@ -58,7 +58,7 @@ const navSections: { id: string; title: string; items: NavItem[] }[] = [
             { href: '/dashboard/benchmarks', icon: TrendingUp, label: 'Benchmarks', sample: true },
             { href: '/dashboard/data-room', icon: FolderOpen, label: 'Live Data Room', sample: true },
             { href: '/dashboard/investors', icon: UserCheck, label: 'Investor Access' },
-            { href: '/dashboard/pmf-report', icon: FileText, label: 'PMF Report', sample: true },
+            { href: '/dashboard/pmf-report', icon: FileText, label: 'PMF Report' },
             { href: '/dashboard/investor-api', icon: Network, label: 'Investor API', sample: true },
         ],
     },
