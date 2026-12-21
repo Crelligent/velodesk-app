@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import {
+    ArrowRight,
     CheckCircle2,
     Loader2,
     Lock,
@@ -372,9 +374,18 @@ export default function IntegrationsPage() {
                             style={{ width: `${Math.max(6, Math.round((unlockedSignalsCount / 7) * 100))}%` }}
                         />
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#8A8A8A]">
-                        <Shield size={12} className="text-emerald-500 shrink-0" />
-                        Read-only access · Revoke anytime in 1 click
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="flex items-center gap-1.5 text-[11px] text-[#8A8A8A]">
+                            <Shield size={12} className="text-emerald-500 shrink-0" />
+                            Read-only · Revoke anytime
+                        </span>
+                        <Link
+                            href="/dashboard"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shrink-0"
+                        >
+                            Proceed to Dashboard
+                            <ArrowRight size={13} />
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -629,6 +640,27 @@ export default function IntegrationsPage() {
                     })}
                 </div>
             )}
+
+            {/* Bottom Proceed to Dashboard Bar */}
+            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p className="text-sm font-medium text-white">
+                        {connectedIds.length > 0
+                            ? `${connectedIds.length} source${connectedIds.length === 1 ? '' : 's'} connected and ready`
+                            : 'Want to explore first or run the 60-second diagnosis?'}
+                    </p>
+                    <p className="text-xs text-[#8A8A8A] mt-0.5">
+                        You can always return here to add more integrations as you grow.
+                    </p>
+                </div>
+                <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shrink-0"
+                >
+                    Proceed to Dashboard
+                    <ArrowRight size={14} />
+                </Link>
+            </div>
 
             {/* Guided Connect Modal (Theme-Adaptive) */}
             {apiKeyModal && (
