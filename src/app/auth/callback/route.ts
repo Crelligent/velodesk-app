@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { sendWelcomeBrochureOnce } from '@/lib/welcome-brochure'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
@@ -15,6 +17,13 @@ export async function GET(request: Request) {
             const { data: { user } } = await supabase.auth.getUser()
 
             if (user) {
+                // Send the Welcome Brochure & Founder's Manual once upon first email confirmation
+                try {
+                    await sendWelcomeBrochureOnce(createAdminClient(), user)
+                } catch (err) {
+                    console.error('Welcome brochure send error:', err)
+                }
+
                 // Try to get profile, but don't fail if table doesn't exist
                 try {
                     const { data: profile } = await supabase
