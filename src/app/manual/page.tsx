@@ -139,41 +139,78 @@ export default function VelodeskManualPage() {
             </header>
 
             <main className="max-w-5xl mx-auto px-6 py-12 space-y-12 print:py-4 print:space-y-8">
-                {/* Cover Brochure Hero */}
-                <section className="rounded-3xl bg-white border border-[#E6E8EE] overflow-hidden shadow-sm">
+                {/* Dedicated Executive Cover Page (Page 1 in PDF) */}
+                <section className="relative rounded-3xl bg-white border border-[#E6E8EE] overflow-hidden shadow-md min-h-[720px] flex flex-col justify-between print:min-h-[96vh] print:rounded-none print:border-0 print:shadow-none print:break-after-page">
+                    {/* Top Spectral Brand Hairline */}
                     <div className="h-2 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500" />
-                    <div className="p-8 md:p-14 space-y-6">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-semibold uppercase tracking-widest text-indigo-700">
-                                <Compass size={13} />
-                                Official Welcome Brochure &amp; Operating Manual
-                            </span>
-                            <span className="text-xs font-mono text-slate-400">
-                                velodesk.crelligent.com · Edition 2027
-                            </span>
+
+                    {/* Subtle Architectural Corner Glow */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-indigo-500/[0.06] blur-3xl"
+                    />
+
+                    {/* Top Row: Document Metadata Left · Velodesk Logo at Extreme Right */}
+                    <div className="relative z-10 px-8 md:px-14 pt-10 md:pt-12 flex items-start justify-between gap-6">
+                        <div className="space-y-1">
+                            <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-indigo-600 font-semibold">
+                                Official Welcome Brochure &amp; Manual
+                            </div>
+                            <div className="text-xs font-mono text-slate-400">
+                                Edition 2027 · velodesk.crelligent.com
+                            </div>
                         </div>
 
-                        <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#0F172A] leading-[1.08] max-w-3xl">
-                            Know what&apos;s actually growing your business — every single Monday.
+                        {/* Velodesk Logo at the Extreme Right */}
+                        <div className="flex items-center gap-3 shrink-0">
+                            <div className="text-right">
+                                <div className="text-sm font-bold tracking-[0.18em] uppercase text-[#0F172A] leading-none">
+                                    Velodesk
+                                </div>
+                                <div className="text-[9px] font-mono uppercase tracking-[0.22em] text-slate-400 mt-1">
+                                    By Crelligent
+                                </div>
+                            </div>
+                            <div className="w-12 h-12 rounded-2xl bg-[#090D18] border border-slate-800 flex items-center justify-center p-2.5 shadow-sm">
+                                <img
+                                    src="/velodesk (2).png"
+                                    alt="Velodesk"
+                                    className="w-full h-full object-contain"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Center Cover Statement */}
+                    <div className="relative z-10 px-8 md:px-14 py-12 space-y-6 max-w-4xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-semibold uppercase tracking-widest text-indigo-700">
+                            <Compass size={13} />
+                            Product-Market Fit &amp; Go-to-Market Operating System
+                        </div>
+
+                        <h1 className="text-4xl sm:text-5xl md:text-[56px] font-semibold tracking-tight text-[#0F172A] leading-[1.05]">
+                            Know what&apos;s actually growing your business —{' '}
+                            <span className="text-indigo-600">every single Monday.</span>
                         </h1>
 
                         <p className="text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                            Welcome to <strong>Velodesk by Crelligent</strong>. Whether you are a bootstrapped business stopping ad waste or a venture-backed startup proving traction to investors, Velodesk unifies your <strong>Product-Market Fit (PMF)</strong> and <strong>Go-to-Market (GTM)</strong> telemetry into one calm, actionable command center.
+                            The complete founder&apos;s guide to stopping ad waste, catching churn weeks early, and turning your live revenue, product, and acquisition data into verified traction proof — whether you&apos;re bootstrapped or fundraising.
                         </p>
+                    </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                            <div className="flex items-center gap-2.5 text-xs text-slate-700">
-                                <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
-                                <span><strong>100% Read-Only:</strong> Never modifies billing or CRM</span>
-                            </div>
-                            <div className="flex items-center gap-2.5 text-xs text-slate-700">
-                                <Zap size={16} className="text-indigo-600 shrink-0" />
-                                <span><strong>60-Second Aha:</strong> Instant baseline or CSV drop</span>
-                            </div>
-                            <div className="flex items-center gap-2.5 text-xs text-slate-700">
-                                <Mail size={16} className="text-sky-600 shrink-0" />
-                                <span><strong>Weekly Habit:</strong> Automated Monday 8 AM Brief</span>
-                            </div>
+                    {/* Cover Page Footer Strip */}
+                    <div className="relative z-10 px-8 md:px-14 py-8 bg-slate-50/80 border-t border-[#E6E8EE] grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="flex items-center gap-2.5 text-xs text-slate-700">
+                            <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
+                            <span><strong>100% Read-Only:</strong> Never modifies billing or CRM</span>
+                        </div>
+                        <div className="flex items-center gap-2.5 text-xs text-slate-700">
+                            <Zap size={16} className="text-indigo-600 shrink-0" />
+                            <span><strong>60-Second Aha:</strong> Instant baseline or CSV drop</span>
+                        </div>
+                        <div className="flex items-center gap-2.5 text-xs text-slate-700">
+                            <Mail size={16} className="text-sky-600 shrink-0" />
+                            <span><strong>Weekly Habit:</strong> Automated Monday 8 AM Brief</span>
                         </div>
                     </div>
                 </section>
