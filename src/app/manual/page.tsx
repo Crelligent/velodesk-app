@@ -152,8 +152,8 @@ export default function VelodeskManualPage() {
                         className="pointer-events-none absolute bottom-12 -left-24 w-[380px] h-[380px] rounded-full bg-sky-500/15 blur-[120px]"
                     />
 
-                    {/* Cover Header: Left Edition Tag · Velodesk Logo at Extreme Right */}
-                    <div className="relative z-10 px-10 md:px-14 pt-11 flex items-start justify-between gap-6">
+                    {/* Cover Header: Clean Edition Tag Only */}
+                    <div className="relative z-10 px-10 md:px-14 pt-12 flex items-start justify-between gap-6">
                         <div>
                             <div className="font-mono text-[11px] uppercase tracking-[0.26em] text-indigo-300">
                                 Founder&apos;s Operating Manual
@@ -162,116 +162,60 @@ export default function VelodeskManualPage() {
                                 Edition 01 · 2027 · Crelligent Ecosystem
                             </div>
                         </div>
+                        <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                            velodesk.crelligent.com
+                        </div>
+                    </div>
 
-                        {/* Velodesk Logo — Extreme Right */}
-                        <div className="flex items-center gap-3.5 shrink-0">
+                    {/* Cover Centerpiece: Pure Editorial Typography (Zero Graphics) */}
+                    <div className="relative z-10 px-10 md:px-14 py-12 max-w-3xl space-y-6">
+                        <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-sky-300">
+                            PMF Intelligence · GTM Engine · Studio
+                        </div>
+                        <h1 className="text-4xl sm:text-5xl md:text-[60px] font-semibold tracking-[-0.03em] leading-[1.03] text-white">
+                            Know what&apos;s{' '}
+                            <span className="font-instrument italic font-normal bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
+                                actually
+                            </span>{' '}
+                            growing your business.
+                        </h1>
+                        <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl font-light">
+                            Stop funding leaky ad channels, catch customer churn weeks early, and turn your real payment, product, and acquisition telemetry into one unmistakable weekly scoreboard.
+                        </p>
+                    </div>
+
+                    {/* Cover Footer: Trust Strip Left · Enlarged Velodesk Logo at Bottom-Right Corner */}
+                    <div className="relative z-10 px-10 md:px-14 pb-12 pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-8">
+                        <div className="space-y-2 text-xs text-slate-400">
+                            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-slate-300">
+                                <span>100% Read-Only &amp; Encrypted</span>
+                                <span>·</span>
+                                <span>29 Live Connectors</span>
+                                <span>·</span>
+                                <span>60-Second Diagnosis</span>
+                            </div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                                VELODESK BY CRELLIGENT · PAGE 01
+                            </div>
+                        </div>
+
+                        {/* Enlarged Velodesk Logo at Bottom-Right Corner */}
+                        <div className="flex items-center gap-4 shrink-0 self-end">
                             <div className="text-right">
-                                <div className="text-base font-bold tracking-[0.22em] uppercase text-white leading-none">
+                                <div className="text-xl font-bold tracking-[0.24em] uppercase text-white leading-none">
                                     Velodesk
                                 </div>
-                                <div className="font-mono text-[9px] uppercase tracking-[0.26em] text-slate-400 mt-1">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-slate-400 mt-1.5">
                                     By Crelligent
                                 </div>
                             </div>
-                            <div className="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center p-2.5 shadow-lg">
+                            <div className="w-24 h-24 rounded-3xl bg-white/[0.06] border border-white/15 flex items-center justify-center p-4 shadow-2xl">
                                 <img
                                     src="/velodesk (2).png"
                                     alt="Velodesk Logo"
                                     className="w-full h-full object-contain"
                                 />
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Cover Centerpiece: Editorial Typography + Custom 7-Signal Orbital Graphic */}
-                    <div className="relative z-10 px-10 md:px-14 py-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                        <div className="md:col-span-7 space-y-6">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/15 font-mono text-[10px] uppercase tracking-[0.22em] text-sky-300">
-                                PMF Intelligence · GTM Engine · Studio
-                            </div>
-                            <h1 className="text-4xl sm:text-5xl md:text-[54px] font-semibold tracking-[-0.03em] leading-[1.03] text-white">
-                                Know what&apos;s{' '}
-                                <span className="font-instrument italic font-normal bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
-                                    actually
-                                </span>{' '}
-                                growing your business.
-                            </h1>
-                            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md font-light">
-                                Stop funding leaky ad channels, catch customer churn weeks early, and turn your real payment, product, and acquisition telemetry into one unmistakable weekly scoreboard.
-                            </p>
-                        </div>
-
-                        {/* Custom Editorial Orbital Vector Art */}
-                        <div className="md:col-span-5 flex items-center justify-center">
-                            <svg
-                                viewBox="0 0 320 320"
-                                className="w-64 h-64 sm:w-72 sm:h-72"
-                                role="img"
-                                aria-label="Velodesk 7-Signal Orbital Architecture"
-                            >
-                                <defs>
-                                    <linearGradient id="orbRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stopColor="#818CF8" />
-                                        <stop offset="50%" stopColor="#38BDF8" />
-                                        <stop offset="100%" stopColor="#34D399" />
-                                    </linearGradient>
-                                    <radialGradient id="orbCore" cx="50%" cy="50%" r="50%">
-                                        <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.45" />
-                                        <stop offset="100%" stopColor="#070B16" stopOpacity="0" />
-                                    </radialGradient>
-                                </defs>
-                                <circle cx="160" cy="160" r="142" fill="url(#orbCore)" />
-                                <circle cx="160" cy="160" r="134" fill="none" stroke="rgba(255,255,255,0.10)" strokeDasharray="3 5" />
-                                <circle cx="160" cy="160" r="102" fill="none" stroke="rgba(255,255,255,0.14)" />
-                                <circle cx="160" cy="160" r="70" fill="none" stroke="url(#orbRing)" strokeWidth="2.5" strokeDasharray="310 130" />
-                                {/* 7 Signal Nodes */}
-                                {[
-                                    { cx: 160, cy: 26, c: '#818CF8', l: 'RET' },
-                                    { cx: 274, cy: 95, c: '#38BDF8', l: 'REV' },
-                                    { cx: 288, cy: 205, c: '#34D399', l: 'NPS' },
-                                    { cx: 215, cy: 284, c: '#A78BFA', l: 'ENG' },
-                                    { cx: 105, cy: 284, c: '#FBBF24', l: 'TTV' },
-                                    { cx: 32, cy: 205, c: '#22D3EE', l: 'EXP' },
-                                    { cx: 46, cy: 95, c: '#F472B6', l: 'REF' },
-                                ].map((n) => (
-                                    <g key={n.l}>
-                                        <line x1="160" y1="160" x2={n.cx} y2={n.cy} stroke="rgba(255,255,255,0.08)" />
-                                        <circle cx={n.cx} cy={n.cy} r="13" fill="#0F172A" stroke={n.c} strokeWidth="2" />
-                                        <text x={n.cx} y={n.cy + 3} textAnchor="middle" fill="#E2E8F0" fontSize="7.5" fontFamily="monospace" fontWeight="700">
-                                            {n.l}
-                                        </text>
-                                    </g>
-                                ))}
-                                {/* Center Score Seal */}
-                                <circle cx="160" cy="160" r="46" fill="#0D1326" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
-                                <text x="160" y="155" textAnchor="middle" fill="#FFFFFF" fontSize="28" fontWeight="700" fontFamily="system-ui">
-                                    84
-                                </text>
-                                <text x="160" y="174" textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="monospace" letterSpacing="2">
-                                    PMF SCORE
-                                </text>
-                            </svg>
-                        </div>
-                    </div>
-
-                    {/* Cover Footer Band */}
-                    <div className="relative z-10 px-10 md:px-14 py-8 bg-white/[0.03] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-                        <div className="flex flex-wrap items-center gap-6 text-slate-300">
-                            <span className="inline-flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                                100% Read-Only &amp; Encrypted
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-indigo-400" />
-                                29 Live Connectors
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-sky-400" />
-                                60-Second Instant Diagnosis
-                            </span>
-                        </div>
-                        <div className="font-mono text-[11px] text-slate-400">
-                            velodesk.crelligent.com · PAGE 01
                         </div>
                     </div>
                 </section>
