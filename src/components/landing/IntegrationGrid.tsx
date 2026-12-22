@@ -109,7 +109,7 @@ export default function IntegrationGrid() {
         <div className="ig-panel">
           <div className="ig-panel-title">Global Standards</div>
           <div className="ig-grid">
-            <img src="/stripe.svg" alt="Stripe" className="ig-logo text-logo" onError={(e) => { e.currentTarget.style.display='none'; e.currentTarget.nextElementSibling!.removeAttribute('style'); }} /><span style={{display: 'none'}} className="ig-logo text-logo">Stripe</span>
+            <img src="/logos/Stripe.png" alt="Stripe" className="ig-logo" />
             <img src="/mixpanel.svg" alt="Mixpanel" className="ig-logo" />
             <img src="/amplitude-color_v1.png" alt="Amplitude" className="ig-logo" />
             <img src="/hubspot.svg" alt="HubSpot" className="ig-logo" />
@@ -118,6 +118,9 @@ export default function IntegrationGrid() {
             <img src="/intercom-2.svg" alt="Intercom" className="ig-logo" />
             <img src="/zendesk-1.svg" alt="Zendesk" className="ig-logo" />
             <img src="/salesforce-2.svg" alt="Salesforce" className="ig-logo" />
+            <img src="/logos/Quickbooks-Logo.png" alt="QuickBooks" className="ig-logo" />
+            <img src="/logos/Xero.jpg" alt="Xero" className="ig-logo" />
+            <img src="/logos/Mailchimp.png" alt="Mailchimp" className="ig-logo" />
           </div>
         </div>
 
@@ -125,7 +128,9 @@ export default function IntegrationGrid() {
           <div className="ig-panel-title">Regional Powerhouses</div>
           <div className="ig-grid">
             <img src="/paystack-2.svg" alt="Paystack" className="ig-logo" />
-            <div className="ig-logo text-logo">Flutterwave</div>
+            <img src="/logos/Flutterwave.png" alt="Flutterwave" className="ig-logo" />
+            <img src="/logos/Whatsapp%20business.webp" alt="WhatsApp Business" className="ig-logo" />
+            <img src="/logos/Google%20Search%20Console.png" alt="Google Search Console" className="ig-logo" />
             <div className="ig-logo text-logo">Moniepoint</div>
             <div className="ig-logo text-logo">Wave</div>
             <div className="ig-logo text-logo">Kuda</div>
