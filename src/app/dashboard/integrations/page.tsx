@@ -511,7 +511,7 @@ export default function IntegrationsPage() {
                     </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {filteredIntegrations.map((integration) => {
                         const isConnected = Object.prototype.hasOwnProperty.call(connectedMap, integration.id)
                         const isBusy = busyId === integration.id
@@ -525,115 +525,119 @@ export default function IntegrationsPage() {
                         return (
                             <article
                                 key={integration.id}
-                                className={`rounded-2xl p-5 border transition flex flex-col justify-between gap-4 ${
+                                className={`group rounded-2xl overflow-hidden border transition flex flex-col justify-between ${
                                     isConnected
-                                        ? 'bg-emerald-500/[0.04] border-emerald-500/35'
-                                        : 'bg-white/[0.03] border-white/10 hover:border-indigo-500/40'
+                                        ? 'bg-emerald-500/[0.04] border-emerald-500/40 shadow-sm'
+                                        : 'bg-white/[0.03] border-white/10 hover:border-indigo-500/45 hover:shadow-md'
                                 }`}
                             >
-                                <div>
-                                    <div className="flex items-start justify-between gap-3 mb-3.5">
-                                        {integration.logo ? (
-                                            <div className="h-10 w-10 rounded-xl bg-white border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0 shadow-xs">
-                                                <img
-                                                    src={integration.logo}
-                                                    alt=""
-                                                    className="max-h-7 max-w-7 object-contain"
-                                                />
-                                            </div>
-                                        ) : (
-                                            <div
-                                                className={`h-10 w-10 rounded-xl border flex items-center justify-center text-xs font-bold tracking-tight shrink-0 ${tile.bg} ${tile.text}`}
-                                            >
-                                                {tile.abbr}
-                                            </div>
-                                        )}
-
+                                {/* Top Half — Dedicated High-Visibility Logo Stage */}
+                                <div className="relative h-32 w-full bg-white border-b border-slate-200/80 flex items-center justify-center px-6 py-5 shrink-0">
+                                    <div className="absolute top-2.5 right-2.5">
                                         {isConnected ? (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                                                <CheckCircle2 size={11} />
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <CheckCircle2 size={10} />
                                                 Connected
                                             </span>
                                         ) : integration.recommended ? (
-                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                                 Recommended
                                             </span>
                                         ) : (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium text-[#8A8A8A] border border-white/10">
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
                                                 {integration.authType === 'oauth' ? 'OAuth' : 'API Key'}
                                             </span>
                                         )}
                                     </div>
 
-                                    <h3 className="text-sm font-semibold text-white mb-1">{integration.name}</h3>
-                                    <p className="text-xs text-[#8A8A8A] leading-relaxed mb-3">
-                                        {integration.description}
-                                    </p>
-
-                                    {integration.signals && integration.signals.length > 0 && (
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {integration.signals.map((sig) => (
-                                                <span
-                                                    key={sig}
-                                                    className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.04] border border-white/10 text-white/80"
-                                                >
-                                                    {sig}
-                                                </span>
-                                            ))}
+                                    {integration.logo ? (
+                                        <img
+                                            src={integration.logo}
+                                            alt={integration.name}
+                                            className="max-h-14 max-w-[175px] w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`h-14 w-14 rounded-2xl border flex items-center justify-center text-lg font-bold tracking-tight ${tile.bg} ${tile.text}`}
+                                        >
+                                            {tile.abbr}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                                    {isConnected ? (
-                                        <>
-                                            <span className="text-[11px] text-[#8A8A8A]">
-                                                {formatSyncedAgo(connectedMap[integration.id])}
-                                            </span>
-                                            <div className="flex items-center gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleSyncNow(integration)}
-                                                    disabled={isSyncing}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.05] border border-white/10 text-white hover:bg-white/[0.1] disabled:opacity-50 transition"
-                                                >
-                                                    <RefreshCw
-                                                        size={12}
-                                                        className={isSyncing ? 'animate-spin' : ''}
-                                                    />
-                                                    {isSyncing ? 'Syncing' : 'Sync'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDisconnect(integration.id)}
-                                                    disabled={isBusy}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 disabled:opacity-50 transition"
-                                                    title={`Disconnect ${integration.name}`}
-                                                >
-                                                    <Unplug size={12} />
-                                                    Disconnect
-                                                </button>
+                                {/* Bottom Half — Name, Brief Description & Action */}
+                                <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+                                    <div>
+                                        <h3 className="text-[15px] font-semibold text-white mb-1 leading-snug">
+                                            {integration.name}
+                                        </h3>
+                                        <p className="text-xs text-[#8A8A8A] leading-relaxed line-clamp-2 mb-3">
+                                            {integration.description}
+                                        </p>
+
+                                        {integration.signals && integration.signals.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {integration.signals.slice(0, 2).map((sig) => (
+                                                    <span
+                                                        key={sig}
+                                                        className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.04] border border-white/10 text-white/80"
+                                                    >
+                                                        {sig}
+                                                    </span>
+                                                ))}
                                             </div>
-                                        </>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleConnect(integration)}
-                                            disabled={isBusy}
-                                            className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 transition"
-                                        >
-                                            {isBusy ? (
-                                                <>
-                                                    <Loader2 size={13} className="animate-spin" />
-                                                    Connecting...
-                                                </>
-                                            ) : integration.authType === 'oauth' ? (
-                                                `Connect ${integration.name}`
-                                            ) : (
-                                                `Connect ${integration.name}`
-                                            )}
-                                        </button>
-                                    )}
+                                        )}
+                                    </div>
+
+                                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                                        {isConnected ? (
+                                            <>
+                                                <span className="text-[11px] text-[#8A8A8A]">
+                                                    {formatSyncedAgo(connectedMap[integration.id])}
+                                                </span>
+                                                <div className="flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleSyncNow(integration)}
+                                                        disabled={isSyncing}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.05] border border-white/10 text-white hover:bg-white/[0.1] disabled:opacity-50 transition"
+                                                    >
+                                                        <RefreshCw
+                                                            size={12}
+                                                            className={isSyncing ? 'animate-spin' : ''}
+                                                        />
+                                                        {isSyncing ? 'Syncing' : 'Sync'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDisconnect(integration.id)}
+                                                        disabled={isBusy}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-500 hover:bg-rose-500/10 disabled:opacity-50 transition"
+                                                        title={`Disconnect ${integration.name}`}
+                                                    >
+                                                        <Unplug size={12} />
+                                                        Disconnect
+                                                    </button>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleConnect(integration)}
+                                                disabled={isBusy}
+                                                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+                                            >
+                                                {isBusy ? (
+                                                    <>
+                                                        <Loader2 size={13} className="animate-spin" />
+                                                        Connecting...
+                                                    </>
+                                                ) : (
+                                                    `Connect ${integration.name}`
+                                                )}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </article>
                         )
