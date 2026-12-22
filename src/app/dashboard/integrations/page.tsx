@@ -13,7 +13,7 @@ import {
     RefreshCw,
     Search,
     Shield,
-    Sparkles,
+    Layers,
     Unplug,
     X,
 } from 'lucide-react'
@@ -410,7 +410,7 @@ export default function IntegrationsPage() {
                         >
                             <div>
                                 <div className="text-xs font-semibold flex items-center gap-1.5">
-                                    <Sparkles size={12} className="text-indigo-500" />
+                                    <Layers size={12} className="text-indigo-500" />
                                     {stack.label}
                                 </div>
                                 <div className="text-[11px] text-[#8A8A8A] mt-0.5">{stack.subtitle}</div>

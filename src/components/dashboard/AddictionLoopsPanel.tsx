@@ -13,7 +13,7 @@ import {
     Loader2,
     Mail,
     Share2,
-    Sparkles,
+    Layers,
     Target,
 } from 'lucide-react'
 import { computeSignalElasticity, forecastPmfTrajectory } from '@/lib/predictive'
@@ -416,7 +416,7 @@ export function AddictionLoopsPanel({
                                                     {m.title}
                                                 </div>
                                                 <div className="text-[10px] text-indigo-500 mt-0.5 inline-flex items-center gap-1">
-                                                    <Sparkles size={10} />
+                                                    <Layers size={10} />
                                                     {m.impact}
                                                 </div>
                                             </div>

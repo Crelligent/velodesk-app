@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Target, TrendingUp, Users, Sparkles } from 'lucide-react'
+import { ArrowRight, Target, TrendingUp, Users, Layers } from 'lucide-react'
 
 const SAMPLE_CHANNELS = [
   { name: 'WhatsApp & Founder Referrals', cac: '₦4,200', d60: '74%', verdict: 'Scale', tone: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
@@ -45,7 +45,7 @@ export default function GtmFeature() {
                   body: 'Model 90-day PMF trajectories, customer half-life, and what-if scenarios before doubling ad budgets or hiring.',
                 },
                 {
-                  icon: Sparkles,
+                  icon: Layers,
                   title: 'Monday 8 AM CEO Brief & 3-Mission Climb',
                   body: 'Align founders and teams around 3 ranked weekly moves tied to your highest-ROI lever — with verified investor proof always one click away.',
                 },

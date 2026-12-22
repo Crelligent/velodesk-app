@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Activity, BrainCircuit, Sparkles, TrendingUp, AlertTriangle } from 'lucide-react'
+import { Activity, BrainCircuit, Layers, TrendingUp, AlertTriangle } from 'lucide-react'
 import {
     computeSignalElasticity,
     forecastPmfTrajectory,
@@ -176,7 +176,7 @@ export function PmfHeatmapAndForecast({ currentScore, signals, history }: PmfHea
                 {/* Interactive Predictive What-If Slider */}
                 <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 flex flex-col md:flex-row md:items-center gap-4">
                     <div className="flex items-center gap-2 text-xs font-medium text-white shrink-0">
-                        <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
+                        <Layers className="w-3.5 h-3.5 text-zinc-400" />
                         <span>What-If Simulator:</span>
                     </div>
                     <select

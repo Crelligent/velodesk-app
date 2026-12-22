@@ -8,7 +8,7 @@ import {
     FileText,
     Tag,
     Zap,
-    Sparkles,
+    Layers,
     Glasses,
     Rocket,
     Bot,
@@ -58,7 +58,7 @@ const features = [
         badge: null
     },
     {
-        icon: Sparkles,
+        icon: Layers,
         title: 'What-If Simulations',
         desc: 'Model pricing changes, churn scenarios, and growth projections. See the impact before you act.',
         badge: null

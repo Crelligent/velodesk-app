@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Target, Plus, Trash2, Sparkles, TrendingUp, AlertTriangle, CheckCircle2, FlaskConical } from 'lucide-react'
+import { Target, Plus, Trash2, Layers, TrendingUp, AlertTriangle, CheckCircle2, FlaskConical } from 'lucide-react'
 import { predictCohortDecay } from '@/lib/predictive'
 import { createClient } from '@/lib/supabase/client'
 import { DEMO_EMAILS } from '@/lib/demo'
@@ -231,7 +231,7 @@ export default function GtmIntelligencePage() {
             {/* AI Monday GTM Playbook (Dynamic from User's Channels) */}
             <div className="rounded-2xl bg-white/[0.04] border border-white/12 p-6 space-y-4">
                 <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Layers className="w-4 h-4 text-white" />
                     <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                         Weekly AI GTM Playbook (Auto-Computed)
                     </h2>

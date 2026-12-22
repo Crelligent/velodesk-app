@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import {
-  Sparkles,
+  Layers,
   MessageSquareText,
   Search,
   Quote,
@@ -124,7 +124,7 @@ export default function VelodeskAI() {
         <div className="mx-auto mb-14 max-w-3xl text-center">
           <div className="mb-5 inline-flex items-center gap-3 font-dm-mono text-[11px] uppercase tracking-[0.2em] text-[#A5B4FC]">
             <span className="h-px w-6 bg-white/20" aria-hidden="true" />
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             04 · Velodesk AI
             <span className="h-px w-6 bg-white/20" aria-hidden="true" />
           </div>

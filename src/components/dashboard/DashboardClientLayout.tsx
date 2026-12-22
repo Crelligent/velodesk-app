@@ -21,7 +21,7 @@ import {
     Plus,
     Sun,
     Moon,
-    Sparkles,
+    LayoutTemplate,
     Menu,
     X,
     Target,
@@ -40,7 +40,7 @@ const navSections: { id: string; title: string; items: NavItem[] }[] = [
             { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
             { href: '/dashboard/gtm', icon: Target, label: 'GTM Intelligence' },
             { href: '/dashboard/pulse', icon: Activity, label: 'The Pulse' },
-            { href: '/dashboard/studio', icon: Sparkles, label: 'Velodesk Studio' },
+            { href: '/dashboard/studio', icon: LayoutTemplate, label: 'Velodesk Studio' },
         ],
     },
     {
@@ -247,7 +247,7 @@ export default function DashboardClientLayout({ children, user }: DashboardClien
                                 isLight ? 'bg-[#0B0B0C] text-white hover:bg-zinc-800' : 'bg-white text-[#0B0B0C] hover:bg-zinc-200'
                             }`}
                         >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            <LayoutTemplate className="w-3.5 h-3.5" />
                             {isFounding ? 'Connect Tools' : 'Upgrade Plan'}
                         </Link>
                     </div>

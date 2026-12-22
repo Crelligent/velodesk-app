@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Activity, TrendingUp, AlertTriangle, Building2, ChevronRight, Search, Filter, X, Sparkles, ArrowRight, Shield } from 'lucide-react'
+import { Activity, TrendingUp, AlertTriangle, Building2, ChevronRight, Search, Filter, X, Layers, ArrowRight, Shield } from 'lucide-react'
 
 // Dummy data representing an Accelerator's portfolio
 import { useEffect } from 'react'
@@ -255,7 +255,7 @@ export default function SamplePortfolio() {
                                 
                                 <div className="p-5 bg-purple-500/[0.02]">
                                     <h4 className="text-xs font-medium text-purple-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                        <Sparkles className="w-3.5 h-3.5" /> AI Recommended Actions
+                                        <Layers className="w-3.5 h-3.5" /> AI Recommended Actions
                                     </h4>
                                     <div className="space-y-2">
                                         <button className="w-full text-left p-3 rounded-lg bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.05)] hover:border-purple-500/30 hover:bg-purple-500/5 transition-colors group">

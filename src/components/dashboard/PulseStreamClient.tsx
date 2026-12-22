@@ -12,7 +12,7 @@ import {
     Radio,
     RefreshCw,
     Search,
-    Sparkles,
+    Layers,
     TrendingDown,
     TrendingUp,
     Zap,
@@ -417,7 +417,7 @@ export function PulseStreamClient({
                                 href="/dashboard"
                                 className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-500 hover:underline"
                             >
-                                <Sparkles size={11} />
+                                <Layers size={11} />
                                 Heatmap
                             </Link>
                         </div>

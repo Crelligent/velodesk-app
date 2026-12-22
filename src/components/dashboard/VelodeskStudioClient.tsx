@@ -13,7 +13,7 @@ import {
     Mail,
     Plug,
     ShieldCheck,
-    Sparkles,
+    LayoutTemplate,
     Square,
     Target,
 } from 'lucide-react'
@@ -109,7 +109,7 @@ export function VelodeskStudioClient(props: StudioProps) {
             <div className="max-w-3xl mx-auto py-16">
                 <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-10 text-center space-y-4">
                     <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mx-auto">
-                        <Sparkles size={22} className="text-indigo-500" />
+                        <LayoutTemplate size={22} className="text-indigo-500" />
                     </div>
                     <h1 className="text-2xl font-semibold text-white">Velodesk Studio</h1>
                     <p className="text-sm text-[#8A8A8A] max-w-md mx-auto leading-relaxed">
@@ -120,7 +120,7 @@ export function VelodeskStudioClient(props: StudioProps) {
                             href="/dashboard"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition"
                         >
-                            <Sparkles size={14} />
+                            <LayoutTemplate size={14} />
                             Run 60-Second Diagnosis
                         </Link>
                         <Link
@@ -432,7 +432,7 @@ export function VelodeskStudioClient(props: StudioProps) {
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-500 mb-1.5">
-                        <Sparkles size={13} />
+                        <LayoutTemplate size={13} />
                         Velodesk Studio
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight text-white">

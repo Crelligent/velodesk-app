@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUp, CheckCircle2, CircleAlert, Minus, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowUp, CheckCircle2, CircleAlert, Minus, RotateCcw, Layers, X } from 'lucide-react'
 
 type Step = { tool: string; label: string; ok: boolean }
 type Msg =
@@ -180,7 +180,7 @@ export default function AIAgentWindow() {
         {messages.length === 0 && (
           <div>
             <div className="mb-1 flex items-center gap-1.5 font-medium text-white">
-              <Sparkles className="h-4 w-4 text-[#A5B4FC]" aria-hidden="true" /> Ask about your numbers
+              <Layers className="h-4 w-4 text-[#A5B4FC]" aria-hidden="true" /> Ask about your numbers
             </div>
             <p className="mb-4 text-white/60">
               I look up your PMF Score, signals, connected tools and experiments before I answer, and tell you where each number came from.

@@ -13,7 +13,7 @@ import {
     Plug,
     Printer,
     ShieldCheck,
-    Sparkles,
+    Layers,
     TrendingUp,
 } from 'lucide-react'
 
@@ -89,7 +89,7 @@ export function PmfReportClient(props: PmfReportClientProps) {
                             href="/dashboard"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition"
                         >
-                            <Sparkles size={14} />
+                            <Layers size={14} />
                             Run 60-Second Diagnosis
                         </Link>
                         <Link

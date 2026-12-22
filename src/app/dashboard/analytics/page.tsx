@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Sparkles, Info } from 'lucide-react'
+import { Layers, Info } from 'lucide-react'
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
     PieChart, Pie, Cell,
@@ -162,7 +162,7 @@ export default function AnalyticsPage() {
                 <h1 className="text-3xl font-light mb-6 text-white tracking-tight">Advanced Analytics Data Room</h1>
                 
                 <div className="p-5 bg-gradient-to-r from-[#7B61FF]/10 to-transparent border border-[#7B61FF]/20 rounded-xl flex items-start gap-4 shadow-lg mb-8">
-                    <Sparkles className="w-5 h-5 text-[#7B61FF] mt-0.5 shrink-0" />
+                    <Layers className="w-5 h-5 text-[#7B61FF] mt-0.5 shrink-0" />
                     <div>
                         <div className="text-sm font-medium text-white mb-1.5">VeloDesk AI Recommendation: Reallocate Ad Spend</div>
                         <div className="text-sm text-white/60 leading-relaxed max-w-4xl">

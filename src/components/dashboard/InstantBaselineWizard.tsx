@@ -7,7 +7,7 @@ import {
     CheckCircle2,
     FileSpreadsheet,
     Loader2,
-    Sparkles,
+    Layers,
     Upload,
     Zap,
 } from 'lucide-react'
@@ -411,7 +411,7 @@ export function InstantBaselineWizard({ compact = false }: { compact?: boolean }
                             </>
                         ) : (
                             <>
-                                <Sparkles size={14} />
+                                <Layers size={14} />
                                 Generate My Live Diagnosis
                                 <ArrowRight size={14} />
                             </>

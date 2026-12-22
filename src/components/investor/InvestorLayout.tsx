@@ -18,7 +18,7 @@ import {
     Link2,
     Copy,
     MessageSquare,
-    Sparkles,
+    Layers,
     X,
     Send,
     Bot,
