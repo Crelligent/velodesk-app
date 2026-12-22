@@ -111,7 +111,7 @@ export const INTEGRATIONS: Integration[] = [
         unsupportedReason: 'Google sign-in for Analytics is being set up; coming soon',
     },
     {
-        id: 'google-search-console', name: 'Google Search Console', description: 'Search demand: clicks and impressions from Google Search', category: 'analytics', icon: '🔎', logo: '/logos/google-search-console.svg',
+        id: 'google-search-console', name: 'Google Search Console', description: 'Search demand: clicks and impressions from Google Search', category: 'analytics', icon: '🔎', logo: '/logos/Google%20Search%20Console.png',
         authType: 'oauth',
         syncSupported: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID), feedsScore: Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID),
         signals: ['Search demand (Go-to-Market)'],
@@ -149,7 +149,7 @@ export const INTEGRATIONS: Integration[] = [
     },
 
     // Payments & Revenue
-    { id: 'stripe', name: 'Stripe', description: 'Payment processing and billing', category: 'payments', icon: '💳', logo: '/logos/stripe.svg', authType: 'oauth', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'] },
+    { id: 'stripe', name: 'Stripe', description: 'Payment processing and billing', category: 'payments', icon: '💳', logo: '/logos/Stripe.png', authType: 'oauth', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'] },
     {
         id: 'paystack', name: 'Paystack', description: 'African payments infrastructure', category: 'payments', icon: '💰', logo: '/paystack-2.svg', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'],
         credentialFields: [
@@ -157,7 +157,7 @@ export const INTEGRATIONS: Integration[] = [
         ],
     },
     {
-        id: 'flutterwave', name: 'Flutterwave', description: 'African payments: cards, transfers and mobile money', category: 'payments', icon: '🦋', logo: '/logos/flutterwave.svg', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'],
+        id: 'flutterwave', name: 'Flutterwave', description: 'African payments: cards, transfers and mobile money', category: 'payments', icon: '🦋', logo: '/logos/Flutterwave.png', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Revenue', 'Retention (churn)'],
         credentialFields: [
             { key: 'secretKey', label: 'Secret key', help: 'Flutterwave Dashboard → Settings → API Keys → Secret Key (FLWSECK-...). Velodesk only reads payments, plans and subscriptions.', secret: true, placeholder: 'FLWSECK-...' },
         ],
@@ -211,7 +211,7 @@ export const INTEGRATIONS: Integration[] = [
 
     // Accounting & Spend Management
     {
-        id: 'quickbooks', name: 'QuickBooks', description: 'Cloud accounting, invoices, and revenue bookkeeping', category: 'finance', icon: 'QB', logo: '/logos/quickbooks.svg', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
+        id: 'quickbooks', name: 'QuickBooks', description: 'Cloud accounting, invoices, and revenue bookkeeping', category: 'finance', icon: 'QB', logo: '/logos/Quickbooks-Logo.png', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
         credentialFields: [
             { key: 'realmId', label: 'Company ID (Realm ID)', help: 'QuickBooks Online → Settings → Account & Settings → Billing → Company ID.', placeholder: '9130350000000000' },
             { key: 'accessToken', label: 'OAuth Access Token', help: 'Intuit Developer → OAuth 2.0 Playground or Connected App token.', secret: true },
@@ -222,7 +222,7 @@ export const INTEGRATIONS: Integration[] = [
         ],
     },
     {
-        id: 'xero', name: 'Xero', description: 'Online accounting software and paid invoice telemetry', category: 'finance', icon: 'XR', logo: '/logos/xero.svg', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
+        id: 'xero', name: 'Xero', description: 'Online accounting software and paid invoice telemetry', category: 'finance', icon: 'XR', logo: '/logos/Xero.jpg', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Revenue'],
         credentialFields: [
             { key: 'tenantId', label: 'Xero Tenant ID', help: 'Xero Developer → Connections endpoint → tenantId UUID.', placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
             { key: 'accessToken', label: 'Access Token', help: 'Xero OAuth 2.0 Bearer token with accounting.transactions.read scope.', secret: true },
@@ -281,7 +281,7 @@ export const INTEGRATIONS: Integration[] = [
 
     // Go-to-Market, Ads & Commerce
     {
-        id: 'whatsapp', name: 'WhatsApp Business', description: 'Customer conversations, broadcasts, and GTM lead velocity via WhatsApp Cloud API', category: 'gtm', icon: '💬', logo: '/logos/whatsapp.svg', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Customer Conversations (GTM)', 'Leads (GTM)'],
+        id: 'whatsapp', name: 'WhatsApp Business', description: 'Customer conversations, broadcasts, and GTM lead velocity via WhatsApp Cloud API', category: 'gtm', icon: '💬', logo: '/logos/Whatsapp%20business.webp', authType: 'api_key', recommended: true, syncSupported: true, feedsScore: true, signals: ['Customer Conversations (GTM)', 'Leads (GTM)'],
         credentialFields: [
             { key: 'wabaId', label: 'WhatsApp Business Account ID (WABA ID)', help: 'Meta Business Settings → Accounts → WhatsApp Accounts → copy the numeric ID.', placeholder: '102938475610293' },
             { key: 'accessToken', label: 'Cloud API Access Token', help: 'Meta Business Settings → System Users → Generate Token with whatsapp_business_management permission.', secret: true },
@@ -303,7 +303,7 @@ export const INTEGRATIONS: Integration[] = [
         ],
     },
     {
-        id: 'mailchimp', name: 'Mailchimp', description: 'Email list growth and campaign demand telemetry', category: 'gtm', icon: '✉️', logo: '/logos/mailchimp.svg', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Audience Demand (GTM)'],
+        id: 'mailchimp', name: 'Mailchimp', description: 'Email list growth and campaign demand telemetry', category: 'gtm', icon: '✉️', logo: '/logos/Mailchimp.png', authType: 'api_key', syncSupported: true, feedsScore: true, signals: ['Audience Demand (GTM)'],
         credentialFields: [
             { key: 'apiKey', label: 'API key', help: 'Mailchimp → Profile → Extras → API keys (ends in your data center, e.g. -us21).', secret: true },
         ],
