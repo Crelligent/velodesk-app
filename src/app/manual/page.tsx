@@ -118,7 +118,9 @@ export default function VelodeskManualPage() {
             <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#E6E8EE] print:hidden">
                 <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <img src="/velodesk (2).png" alt="Velodesk" className="w-7 h-7 object-contain" />
+                        <span className="w-8 h-8 rounded-lg bg-[#0F172A] flex items-center justify-center p-1.5 shrink-0">
+                            <img src="/velodesk (2).png" alt="Velodesk" className="w-full h-full object-contain" />
+                        </span>
                         <span className="font-semibold text-sm tracking-tight text-[#0F172A]">
                             Velodesk <span className="text-indigo-600 font-normal">· Founder&apos;s Manual</span>
                         </span>
